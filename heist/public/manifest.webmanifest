@@ -1,0 +1,19 @@
+{
+  "name": "Swipe",
+  "short_name": "Swipe",
+  "description": "Crack the Mansion, Museum, and Bank Vault — swipe matching treasures, color sweeps, and vault combos!",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b101e",
+  "theme_color": "#0d1324",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-royale-v5';
+const CACHE_NAME = 'swipe-royale-v6';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -22,10 +22,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.pathname.includes('/heist')) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        if (response.ok && new URL(event.request.url).origin === self.location.origin) {
+        if (response.ok && reqUrl.origin === self.location.origin) {
           const copy = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
         }

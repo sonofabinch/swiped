@@ -1,0 +1,151 @@
+import React from 'react';
+import { COLOR_NAMES, LOOT_META } from '../game/loot';
+import { LootColor, LootItem } from '../game/types';
+import { LootIcon } from './LootIcon';
+
+export type TileAnimMode =
+  | 'idle'
+  | 'catch_move'
+  | 'catch_target'
+  | 'quiet_exit'
+  | 'win_exit'
+  | 'gone';
+
+export interface TileAnimPlan {
+  mode: TileAnimMode;
+  gatherX: number;
+  gatherY: number;
+  fanX: number;
+  fanY: number;
+  fanRot: number;
+  exitX: number;
+  exitY: number;
+  delayMs: number;
+  durMs: number;
+  zIndex: number;
+}
+
+export interface LootTileProps {
+  item: LootItem;
+  isSelected: boolean;
+  isScoringTile: boolean;
+  animPlan: TileAnimPlan | null;
+  isHinted: boolean;
+  isSwapPicked: boolean;
+  isJustSwapped: boolean;
+}
+
+const COLOR_PIP: Record<LootColor, string> = {
+  R: '♦',
+  B: '●',
+  G: '▲',
+  Y: '★',
+};
+
+function getAnimClassesAndStyle(animPlan: TileAnimPlan | null): {
+  animClass: string;
+  style: React.CSSProperties | undefined;
+} {
+  if (!animPlan || animPlan.mode === 'idle') {
+    return { animClass: 'is-dealt', style: undefined };
+  }
+
+  const modeClassMap: Record<Exclude<TileAnimMode, 'idle'>, string> = {
+    catch_move: 'anim-catch-move',
+    catch_target: 'anim-catch-target',
+    quiet_exit: 'anim-quiet-exit',
+    win_exit: 'anim-win-exit',
+    gone: 'anim-gone',
+  };
+
+  return {
+    animClass: modeClassMap[animPlan.mode],
+    style: {
+      '--gather-x': `${animPlan.gatherX}px`,
+      '--gather-y': `${animPlan.gatherY}px`,
+      '--fan-x': `${animPlan.fanX}px`,
+      '--fan-y': `${animPlan.fanY}px`,
+      '--fan-rot': `${animPlan.fanRot}deg`,
+      '--exit-x': `${animPlan.exitX}px`,
+      '--exit-y': `${animPlan.exitY}px`,
+      '--anim-delay': `${animPlan.delayMs}ms`,
+      '--anim-dur': `${animPlan.durMs}ms`,
+      zIndex: animPlan.zIndex,
+    } as React.CSSProperties,
+  };
+}
+
+export const LootTile: React.FC<LootTileProps> = React.memo(
+  ({
+    item,
+    isSelected,
+    isScoringTile,
+    animPlan,
+    isHinted,
+    isSwapPicked,
+    isJustSwapped,
+  }) => {
+    const { animClass, style } = getAnimClassesAndStyle(animPlan);
+
+    if (item.isWild) {
+      return (
+        <div
+          key={item.dealSeq}
+          className={[
+            'loot-tile',
+            'is-wild',
+            isSelected ? 'is-selected' : '',
+            isScoringTile ? 'is-scoring' : '',
+            animClass,
+            isHinted ? 'is-hinted' : '',
+            isSwapPicked ? 'is-swap-picked' : '',
+            isJustSwapped ? 'is-just-swapped' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          style={style}
+          aria-label="Skeleton Key Wild"
+        >
+          <div className="wild-shine" aria-hidden="true" />
+          <LootIcon isWild className="wild-key-svg" />
+          <div className="wild-banner">WILD</div>
+        </div>
+      );
+    }
+
+    const meta = LOOT_META[item.tier];
+
+    return (
+      <div
+        key={item.dealSeq}
+        className={[
+          'loot-tile',
+          `loot-color-${item.color.toLowerCase()}`,
+          isSelected ? 'is-selected' : '',
+          isScoringTile ? 'is-scoring' : '',
+          animClass,
+          isHinted ? 'is-hinted' : '',
+          isSwapPicked ? 'is-swap-picked' : '',
+          isJustSwapped ? 'is-just-swapped' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={style}
+        aria-label={`${COLOR_NAMES[item.color]} ${meta.name} (${item.tier})`}
+      >
+        {/* Top bar: Bold Number + Distinct Color Gem Shape */}
+        <div className="tile-top-row">
+          <span className="tile-number">{item.tier}</span>
+          <span className="tile-color-pip" aria-hidden="true">
+            {COLOR_PIP[item.color]}
+          </span>
+        </div>
+
+        {/* Full-bleed crisp SVG treasure graphic */}
+        <div className="tile-icon-wrap">
+          <LootIcon tier={item.tier} className="tile-svg-icon" />
+        </div>
+      </div>
+    );
+  }
+);

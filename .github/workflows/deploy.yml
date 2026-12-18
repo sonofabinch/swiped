@@ -1,4 +1,4 @@
-name: Deploy Swiped to GitHub Pages
+name: Deploy Swipe Royale & SWIPE to GitHub Pages
 
 on:
   push:
@@ -25,12 +25,25 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-      - name: Install dependencies
+      - name: Install Swipe Royale dependencies
         run: npm ci
-      - name: Run unit tests
+      - name: Test Swipe Royale
         run: npm test
-      - name: Build production bundle
+      - name: Build Swipe Royale
         run: npm run build
+      - name: Install SWIPE Heist dependencies
+        working-directory: ./heist
+        run: npm ci
+      - name: Test SWIPE Heist
+        working-directory: ./heist
+        run: npm test
+      - name: Build SWIPE Heist
+        working-directory: ./heist
+        run: npm run build
+      - name: Combine sites (Swipe Royale at / and SWIPE at /heist/)
+        run: |
+          mkdir -p ./dist/heist
+          cp -r ./heist/dist/* ./dist/heist/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
