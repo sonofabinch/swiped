@@ -484,7 +484,7 @@ export const App: React.FC = () => {
               <span className="blue">♦</span>
               <span className="green">♣</span>
             </div>
-            <h1 className="brand-title">SWIPED</h1>
+            <h1 className="brand-title">SWIPE ROYALE</h1>
             <p className="brand-tagline">
               Tap 2 cards to swap, then swipe the strongest 5-card row or column. Powered by the{' '}
               <strong>Royal Deck</strong> &amp; <strong>2 Wild Jesters</strong>!
