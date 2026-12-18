@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="velvet" cx="50%" cy="30%" r="75%">
+      <stop offset="0%" stop-color="#5a1c28" />
+      <stop offset="60%" stop-color="#2c0d14" />
+      <stop offset="100%" stop-color="#140609" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff1b8" />
+      <stop offset="50%" stop-color="#e5ae47" />
+      <stop offset="100%" stop-color="#a8701a" />
+    </linearGradient>
+    <linearGradient id="parchment" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffaf0" />
+      <stop offset="100%" stop-color="#efe2c4" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#velvet)" />
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#gold)" stroke-width="10" opacity="0.85" />
+  <!-- Royal Crown -->
+  <path d="M188 104 L212 64 L256 92 L300 64 L324 104 Z" fill="url(#gold)" stroke="#3d141b" stroke-width="4" stroke-linejoin="round" />
+  <rect x="190" y="106" width="132" height="16" rx="6" fill="url(#gold)" />
+  <!-- Parchment Cards -->
+  <rect x="92" y="138" width="210" height="284" rx="24" fill="url(#parchment)" stroke="#cbb68d" stroke-width="5" transform="rotate(-9 197 280)" />
+  <rect x="208" y="150" width="210" height="284" rx="24" fill="url(#parchment)" stroke="#cbb68d" stroke-width="5" transform="rotate(8 313 292)" />
+  <text x="148" y="232" font-family="Georgia, serif" font-size="82" font-weight="900" fill="#1e1518" transform="rotate(-9 197 280)">A</text>
+  <text x="148" y="314" font-family="Georgia, serif" font-size="82" fill="#1e1518" transform="rotate(-9 197 280)">♠</text>
+  <text x="266" y="250" font-family="Georgia, serif" font-size="82" font-weight="900" fill="#b91c1c" transform="rotate(8 313 292)">K</text>
+  <text x="266" y="332" font-family="Georgia, serif" font-size="82" fill="#b91c1c" transform="rotate(8 313 292)">♥</text>
+  <!-- Golden Swipe Arc -->
+  <path d="M84 402 Q256 346 432 378" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round" />
+  <polygon points="440,380 406,356 412,398" fill="#fff1b8" />
+</svg>
