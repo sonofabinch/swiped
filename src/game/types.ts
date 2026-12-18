@@ -81,6 +81,14 @@ export interface ActivePerks {
   extraSwipesPerRound: number;
 }
 
+export type BossRuleId = 'tax_collector' | 'iron_table' | 'short_fuse' | 'house_cut';
+
+export interface BossRule {
+  id: BossRuleId;
+  title: string;
+  description: string;
+}
+
 export interface RunStats {
   mode: GameMode;
   score: number;

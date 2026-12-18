@@ -387,6 +387,30 @@ body::before {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+.meter-panel.is-boss {
+  border-color: rgba(244, 63, 94, 0.72);
+  background: linear-gradient(160deg, rgba(68, 13, 24, 0.88), rgba(28, 8, 12, 0.92));
+}
+
+.boss-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(225, 29, 72, 0.24);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  font-size: 11px;
+  line-height: 1.25;
+  color: #fecdd3;
+}
+
+.boss-strip strong {
+  color: #fde047;
+  letter-spacing: 0.03em;
+}
+
 .meter-panel.is-danger {
   border-color: rgba(244, 63, 94, 0.85);
   box-shadow: 0 0 20px rgba(244, 63, 94, 0.3);
@@ -1656,9 +1680,35 @@ body::before {
 }
 
 .perk-bonus {
-  margin: 0 0 14px;
+  margin: 0 0 12px;
   font-size: 13px;
   color: #86efac;
+}
+
+.upcoming-boss-alert {
+  text-align: left;
+  padding: 9px 11px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(190, 18, 60, 0.26);
+  border: 1px solid rgba(251, 113, 133, 0.52);
+}
+
+.upcoming-boss-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #fde047;
+}
+
+.upcoming-boss-desc {
+  font-size: 12px;
+  color: #fecdd3;
+  margin-top: 3px;
+  line-height: 1.32;
 }
 
 .perk-choices {

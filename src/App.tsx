@@ -11,7 +11,13 @@ import {
   swapGridCards,
   sweepLineAndRefill,
 } from './game/deck';
-import { ANTE_CONFIG, DEFAULT_PERKS, pickPerkChoices, STAKES_CONFIG } from './game/modes';
+import {
+  ANTE_CONFIG,
+  DEFAULT_PERKS,
+  getBossRuleForRound,
+  pickPerkChoices,
+  STAKES_CONFIG,
+} from './game/modes';
 import { calculateSwipeReward, findBestLineOnBoard } from './game/poker';
 import {
   playBustSound,
@@ -93,10 +99,13 @@ export const App: React.FC = () => {
   const hintTimerRef = useRef<number | null>(null);
   const bustedRef = useRef<boolean>(false);
 
+  const bossRule = mode === 'stakes' ? getBossRuleForRound(level) : null;
   const diagonalsActive = settings.diagonalsEnabled || perks.diagonalsUnlocked;
   const maxSwapsPerTurn =
-    (mode === 'ante' ? ANTE_CONFIG.baseSwapsPerTurn : STAKES_CONFIG.baseSwapsPerTurn) +
-    perks.extraSwapsPerTurn;
+    bossRule?.id === 'iron_table'
+      ? 0
+      : (mode === 'ante' ? ANTE_CONFIG.baseSwapsPerTurn : STAKES_CONFIG.baseSwapsPerTurn) +
+        perks.extraSwapsPerTurn;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -194,7 +203,7 @@ export const App: React.FC = () => {
       setSwipes(0);
       setBestHand(null);
       setHandsCount({});
-      setPeekRemaining(3);
+      setPeekRemaining(selectedMode === 'stakes' ? 2 : 3);
       setHintLine(null);
       dismissCelebration();
       setLastHand(null);
@@ -230,8 +239,12 @@ export const App: React.FC = () => {
   );
 
   const handleNoSwapsLeft = useCallback(() => {
-    showToast('Swap spent — swipe a 5-card line to recharge!');
-  }, [showToast]);
+    if (bossRule?.id === 'iron_table') {
+      showToast('Iron Table Boss: Card Swaps are locked this round!');
+    } else {
+      showToast('Swap spent — swipe a 5-card line to recharge!');
+    }
+  }, [bossRule, showToast]);
 
   const handlePickPerk = useCallback(
     (perk: TavernPerk) => {
@@ -245,9 +258,9 @@ export const App: React.FC = () => {
         nextPerks.extraJesters += 1;
         nextShoe = addWildJesterToShoe(shoe);
       } else if (perk.id === 'flush_straight_boost') {
-        nextPerks.flushStraightBonus += 35;
+        nextPerks.flushStraightBonus += 25;
       } else if (perk.id === 'pair_boost') {
-        nextPerks.pairBonus += 12;
+        nextPerks.pairBonus += 8;
       } else if (perk.id === 'unlock_diagonals') {
         nextPerks.diagonalsUnlocked = true;
       } else if (perk.id === 'extra_swipe') {
@@ -255,14 +268,28 @@ export const App: React.FC = () => {
       }
 
       const nextRound = (perkDraft?.clearedRound ?? level) + 1;
+      const nextBoss = getBossRuleForRound(nextRound);
+      const baseRoundSwipes = nextBoss?.id === 'short_fuse' ? 5 : STAKES_CONFIG.baseSwipesPerRound;
+
       setPerks(nextPerks);
       setShoe(nextShoe);
       setLevel(nextRound);
       setLevelProgress(0);
-      setSwipesRemaining(STAKES_CONFIG.baseSwipesPerRound + nextPerks.extraSwipesPerRound);
-      setSwapsLeft(STAKES_CONFIG.baseSwapsPerTurn + nextPerks.extraSwapsPerTurn);
+      setSwipesRemaining(baseRoundSwipes + nextPerks.extraSwipesPerRound);
+      setSwapsLeft(
+        nextBoss?.id === 'iron_table'
+          ? 0
+          : STAKES_CONFIG.baseSwapsPerTurn + nextPerks.extraSwapsPerTurn
+      );
+      if (nextBoss?.id === 'house_cut') {
+        setStreak(0);
+      }
       setPerkDraft(null);
-      showToast(`Perk active: ${perk.title}!`);
+      showToast(
+        nextBoss
+          ? `BOSS ROUND ${nextRound}: ${nextBoss.title}!`
+          : `Perk active: ${perk.title}!`
+      );
     },
     [perks, shoe, perkDraft, level, showToast]
   );
@@ -272,9 +299,9 @@ export const App: React.FC = () => {
       if (bustedRef.current) return;
 
       const isDiag = line.type === 'diag_main' || line.type === 'diag_anti';
-      const reward = calculateSwipeReward(hand, streak, isDiag, perks);
+      const reward = calculateSwipeReward(hand, streak, isDiag, perks, bossRule);
 
-      playSwipeSound(hand.tier, settings.soundEnabled);
+      playSwipeSound(reward.taxedByBoss ? 0 : hand.tier, settings.soundEnabled);
 
       const { nextShoe, reshuffled } = sweepLineAndRefill(shoe, line.cells);
       setShoe(nextShoe);
@@ -360,13 +387,14 @@ export const App: React.FC = () => {
         setSwipesRemaining(nextSwipesLeft);
 
         const subParts: string[] = [];
+        if (reward.taxedByBoss) subParts.push('Taxed by Boss!');
         if (reward.multiplier > 1) subParts.push(`${reward.multiplier}× Streak`);
         if (reward.diagonalBonus) subParts.push('1.5× Diag');
 
         showCelebration(
           hand,
           sweptCards,
-          reward.points > 0 ? `+${reward.points}` : 'REFRESH',
+          reward.taxedByBoss ? 'TAXED (0)' : reward.points > 0 ? `+${reward.points}` : 'REFRESH',
           subParts.join(' • ')
         );
 
@@ -401,6 +429,7 @@ export const App: React.FC = () => {
     [
       streak,
       perks,
+      bossRule,
       settings.soundEnabled,
       shoe,
       maxSwapsPerTurn,
@@ -500,8 +529,8 @@ export const App: React.FC = () => {
                 )}
               </div>
               <p className="mode-desc">
-                Fill the House Target within 8 swipes to advance and draft a permanent{' '}
-                <strong>Royal Perk</strong> (extra swaps, extra Jesters, boosted hands).
+                Beat escalating House targets in 7 swipes, draft <strong>Royal Perks</strong>, and
+                survive ruthless <strong>Boss Rounds</strong> every 3rd round!
               </p>
             </button>
           </div>
@@ -529,6 +558,7 @@ export const App: React.FC = () => {
             drawPileCount={shoe.drawPile.length}
             soundEnabled={settings.soundEnabled}
             peekRemaining={peekRemaining}
+            bossRule={bossRule}
             onToggleSound={() =>
               updateSettings({ ...settings, soundEnabled: !settings.soundEnabled })
             }
@@ -545,6 +575,7 @@ export const App: React.FC = () => {
             anteCost={anteCost}
             swapsLeft={swapsLeft}
             perks={perks}
+            bossRule={bossRule}
             fourColorDeck={settings.fourColorDeck}
             diagonalsEnabled={diagonalsActive}
             lineGlintEnabled={settings.lineGlintEnabled}
@@ -578,6 +609,7 @@ export const App: React.FC = () => {
           clearedRound={perkDraft.clearedRound}
           bonusPoints={perkDraft.bonusPoints}
           choices={perkDraft.choices}
+          upcomingBoss={getBossRuleForRound(perkDraft.clearedRound + 1)}
           onPick={handlePickPerk}
         />
       )}

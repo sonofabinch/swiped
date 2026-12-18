@@ -1,4 +1,4 @@
-import { ActivePerks, TavernPerk } from './types';
+import { ActivePerks, BossRule, TavernPerk } from './types';
 
 export const ANTE_CONFIG = {
   startingGold: 100,
@@ -6,24 +6,53 @@ export const ANTE_CONFIG = {
   roundClearGoldBonus: 25,
   baseSwapsPerTurn: 1,
   getAnteCost(round: number): number {
-    // Relaxed progression: Round 1 = -16, Round 2 = -20, Round 3 = -25...
+    // Relaxed progression: Round 1 = -16, Round 2 = -20, Round 3 = -24...
     return 16 + (round - 1) * 4;
   },
   getRoundTarget(round: number): number {
-    // Points needed inside this round to beat the House
     return 180 + (round - 1) * 85;
   },
 };
 
 export const STAKES_CONFIG = {
-  baseSwipesPerRound: 8,
+  baseSwipesPerRound: 7,
   baseSwapsPerTurn: 1,
-  leftoverSwipeBonus: 20,
+  leftoverSwipeBonus: 25,
   getRoundTarget(round: number): number {
-    // Round 1: 240 pts in 8 swipes (~30/swipe), scaling briskly with Royal Perks!
-    return 240 + (round - 1) * 115;
+    // Compounding challenge curve: R1=290, R2=460, R3=700, R4=1000, R5=1360, R6=1790...
+    const raw = 290 + (round - 1) * 140 + Math.pow(round - 1, 2) * 32;
+    return Math.round(raw / 10) * 10;
   },
 };
+
+export const BOSS_RULES: BossRule[] = [
+  {
+    id: 'tax_collector',
+    title: 'The Tax Collector',
+    description: 'Pairs & Two Pair score 0 this round — hunt Trips, Straights & Flushes!',
+  },
+  {
+    id: 'iron_table',
+    title: 'Iron Table',
+    description: 'Card Swaps are locked this round — pure sight-reading!',
+  },
+  {
+    id: 'short_fuse',
+    title: 'Short Fuse',
+    description: 'Only 5 base Swipes to beat the House target!',
+  },
+  {
+    id: 'house_cut',
+    title: 'The House Cut',
+    description: 'Streak resets to 1× and is capped at 2× max this round!',
+  },
+];
+
+export function getBossRuleForRound(round: number): BossRule | null {
+  if (round < 3 || round % 3 !== 0) return null;
+  const bossIdx = (Math.floor(round / 3) - 1) % BOSS_RULES.length;
+  return BOSS_RULES[bossIdx];
+}
 
 export const DEFAULT_PERKS: ActivePerks = {
   extraSwapsPerTurn: 0,
@@ -48,12 +77,12 @@ export const TAVERN_PERK_POOL: TavernPerk[] = [
   {
     id: 'flush_straight_boost',
     title: 'Royal Banner',
-    description: 'Flushes & Straights pay +35 bonus base points',
+    description: 'Flushes & Straights pay +25 bonus base points',
   },
   {
     id: 'pair_boost',
     title: 'Lucky Tavern Coins',
-    description: 'Pairs, Two Pairs & Trips pay +12 bonus base points',
+    description: 'Pairs, Two Pairs & Trips pay +8 bonus base points',
   },
   {
     id: 'unlock_diagonals',
@@ -70,8 +99,9 @@ export const TAVERN_PERK_POOL: TavernPerk[] = [
 export function pickPerkChoices(current: ActivePerks, count = 3): TavernPerk[] {
   const eligible = TAVERN_PERK_POOL.filter((p) => {
     if (p.id === 'unlock_diagonals' && current.diagonalsUnlocked) return false;
-    if (p.id === 'extra_swap' && current.extraSwapsPerTurn >= 2) return false;
-    if (p.id === 'extra_jester' && current.extraJesters >= 3) return false;
+    if (p.id === 'extra_swap' && current.extraSwapsPerTurn >= 1) return false;
+    if (p.id === 'extra_jester' && current.extraJesters >= 2) return false;
+    if (p.id === 'extra_swipe' && current.extraSwipesPerRound >= 2) return false;
     return true;
   });
 

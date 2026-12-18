@@ -1,5 +1,6 @@
 import {
   ActivePerks,
+  BossRule,
   Card,
   EvaluatedHand,
   GridCoord,
@@ -290,19 +291,23 @@ export interface SwipeReward {
   nextStreak: number;
   streakBroken: boolean;
   jackpotBurst: boolean;
+  taxedByBoss: boolean;
 }
 
 export function calculateSwipeReward(
   hand: EvaluatedHand,
   currentStreak: number,
   isDiagonal: boolean,
-  perks?: ActivePerks
+  perks?: ActivePerks,
+  bossRule?: BossRule | null
 ): SwipeReward {
   const isHighCard = hand.tier === 0;
+  const taxedByBoss = bossRule?.id === 'tax_collector' && hand.tier > 0 && hand.tier <= 2;
+
   let nextStreak = currentStreak;
   let streakBroken = false;
 
-  if (isHighCard) {
+  if (isHighCard || taxedByBoss) {
     streakBroken = currentStreak > 0;
     nextStreak = 0;
   } else if (hand.tier >= 2) {
@@ -310,8 +315,8 @@ export function calculateSwipeReward(
     nextStreak = Math.min(currentStreak + 1, STREAK_MULTIPLIERS.length - 1);
   }
 
-  let base = hand.basePoints;
-  if (perks && !isHighCard) {
+  let base = taxedByBoss ? 0 : hand.basePoints;
+  if (perks && !isHighCard && !taxedByBoss) {
     if (
       perks.flushStraightBonus > 0 &&
       (hand.id === 'flush' ||
@@ -329,17 +334,21 @@ export function calculateSwipeReward(
     }
   }
 
-  const multiplier = isHighCard ? 1 : getStreakMultiplier(currentStreak);
-  const diagMult = !isHighCard && isDiagonal ? DIAGONAL_MULTIPLIER : 1;
+  let multiplier = isHighCard || taxedByBoss ? 1 : getStreakMultiplier(currentStreak);
+  if (bossRule?.id === 'house_cut') {
+    multiplier = Math.min(multiplier, 2);
+  }
+  const diagMult = !isHighCard && !taxedByBoss && isDiagonal ? DIAGONAL_MULTIPLIER : 1;
   const points = Math.round(base * multiplier * diagMult);
 
   return {
     points,
     multiplier,
-    diagonalBonus: !isHighCard && isDiagonal,
+    diagonalBonus: !isHighCard && !taxedByBoss && isDiagonal,
     nextStreak,
     streakBroken,
     jackpotBurst: hand.id === 'royal_flush' || hand.id === 'five_of_a_kind',
+    taxedByBoss,
   };
 }
 

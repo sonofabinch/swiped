@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swiped-v3';
+const CACHE_NAME = 'swiped-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

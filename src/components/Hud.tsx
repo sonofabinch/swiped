@@ -6,12 +6,13 @@ import {
   Home,
   Lightbulb,
   Settings,
+  Swords,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { ANTE_CONFIG } from '../game/modes';
 import { getStreakMultiplier } from '../game/poker';
-import { GameMode } from '../game/types';
+import { BossRule, GameMode } from '../game/types';
 
 interface HudProps {
   mode: GameMode;
@@ -26,6 +27,7 @@ interface HudProps {
   drawPileCount: number;
   soundEnabled: boolean;
   peekRemaining: number;
+  bossRule: BossRule | null;
   onToggleSound: () => void;
   onOpenHands: () => void;
   onOpenSettings: () => void;
@@ -46,6 +48,7 @@ export const Hud: React.FC<HudProps> = ({
   drawPileCount,
   soundEnabled,
   peekRemaining,
+  bossRule,
   onToggleSound,
   onOpenHands,
   onOpenSettings,
@@ -98,7 +101,16 @@ export const Hud: React.FC<HudProps> = ({
       </div>
 
       {/* House Point / Gold Meter */}
-      <div className={`meter-panel ${isDanger ? 'is-danger' : ''}`}>
+      <div
+        className={`meter-panel ${isDanger ? 'is-danger' : ''} ${bossRule ? 'is-boss' : ''}`}
+      >
+        {bossRule && (
+          <div className="boss-strip">
+            <Swords size={13} />
+            <strong>BOSS: {bossRule.title}</strong>
+            <span>— {bossRule.description}</span>
+          </div>
+        )}
         <div className="meter-header">
           <span className="meter-title">
             {isAnte

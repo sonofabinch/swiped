@@ -5,6 +5,7 @@ import {
   swapGridCards,
   sweepLineAndRefill,
 } from './deck';
+import { getBossRuleForRound, STAKES_CONFIG } from './modes';
 import { calculateSwipeReward, evaluateHand, findBestLineOnBoard, getLineSelection } from './poker';
 import { Card, Rank, Suit } from './types';
 
@@ -270,6 +271,51 @@ describe('calculateSwipeReward', () => {
     const reset = calculateSwipeReward(high, 3, false);
     expect(reset.nextStreak).toBe(0);
     expect(reset.streakBroken).toBe(true);
+  });
+
+  it('enforces Tavern Stakes Boss Rules (Tax Collector & House Cut) and compounding targets', () => {
+    expect(STAKES_CONFIG.getRoundTarget(1)).toBe(290);
+    expect(STAKES_CONFIG.getRoundTarget(3)).toBe(700);
+    expect(STAKES_CONFIG.getRoundTarget(6)).toBe(1790);
+
+    const taxBoss = getBossRuleForRound(3);
+    expect(taxBoss?.id).toBe('tax_collector');
+    expect(getBossRuleForRound(2)).toBeNull();
+    expect(getBossRuleForRound(6)?.id).toBe('iron_table');
+    expect(getBossRuleForRound(9)?.id).toBe('short_fuse');
+
+    const twoPair = evaluateHand(
+      makeCards([
+        [10, 'S'],
+        [10, 'H'],
+        [7, 'D'],
+        [7, 'C'],
+        [14, 'S'],
+      ])
+    );
+    const taxed = calculateSwipeReward(twoPair, 3, false, undefined, taxBoss);
+    expect(taxed.taxedByBoss).toBe(true);
+    expect(taxed.points).toBe(0);
+    expect(taxed.nextStreak).toBe(0);
+
+    const trips = evaluateHand(
+      makeCards([
+        [10, 'S'],
+        [10, 'H'],
+        [10, 'D'],
+        [7, 'C'],
+        [14, 'S'],
+      ])
+    );
+    const untaxed = calculateSwipeReward(trips, 2, false, undefined, taxBoss);
+    expect(untaxed.taxedByBoss).toBe(false);
+    expect(untaxed.points).toBe(53); // 35 * 1.5 = 52.5 -> 53
+
+    const houseCutBoss = getBossRuleForRound(12);
+    expect(houseCutBoss?.id).toBe('house_cut');
+    const capped = calculateSwipeReward(trips, 5, false, undefined, houseCutBoss);
+    expect(capped.multiplier).toBe(2); // capped from 3x down to 2x
+    expect(capped.points).toBe(70);
   });
 });
 

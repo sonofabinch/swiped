@@ -1,7 +1,7 @@
 import React from 'react';
-import { Award, Crown, RotateCcw, Sparkles, Trophy, X } from 'lucide-react';
+import { Award, Crown, RotateCcw, Sparkles, Swords, Trophy, X } from 'lucide-react';
 import { HAND_DEFINITIONS } from '../game/poker';
-import { GameSettings, HighScoreRecord, RunStats, TavernPerk } from '../game/types';
+import { BossRule, GameSettings, HighScoreRecord, RunStats, TavernPerk } from '../game/types';
 
 interface HandsModalProps {
   onClose: () => void;
@@ -143,6 +143,7 @@ interface PerkModalProps {
   clearedRound: number;
   bonusPoints: number;
   choices: TavernPerk[];
+  upcomingBoss: BossRule | null;
   onPick: (perk: TavernPerk) => void;
 }
 
@@ -150,6 +151,7 @@ export const PerkModal: React.FC<PerkModalProps> = ({
   clearedRound,
   bonusPoints,
   choices,
+  upcomingBoss,
   onPick,
 }) => {
   return (
@@ -163,6 +165,15 @@ export const PerkModal: React.FC<PerkModalProps> = ({
           <p className="perk-bonus">
             Leftover swipes earned <strong>+{bonusPoints} bonus points</strong>!
           </p>
+        )}
+
+        {upcomingBoss && (
+          <div className="upcoming-boss-alert">
+            <div className="upcoming-boss-head">
+              <Swords size={14} /> INCOMING BOSS (ROUND {clearedRound + 1}): {upcomingBoss.title}
+            </div>
+            <div className="upcoming-boss-desc">{upcomingBoss.description}</div>
+          </div>
         )}
 
         <div className="perk-choices">

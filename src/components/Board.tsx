@@ -18,6 +18,7 @@ import {
 } from '../game/sound';
 import {
   ActivePerks,
+  BossRule,
   Card,
   EvaluatedHand,
   GameMode,
@@ -42,6 +43,7 @@ interface BoardProps {
   anteCost: number;
   swapsLeft: number;
   perks: ActivePerks;
+  bossRule: BossRule | null;
   fourColorDeck: boolean;
   diagonalsEnabled: boolean;
   lineGlintEnabled: boolean;
@@ -92,6 +94,7 @@ export const Board: React.FC<BoardProps> = ({
   anteCost,
   swapsLeft,
   perks,
+  bossRule,
   fourColorDeck,
   diagonalsEnabled,
   lineGlintEnabled,
@@ -143,9 +146,9 @@ export const Board: React.FC<BoardProps> = ({
     const hand = swipeSeq ? swipeSeq.hand : evaluateHand(getLineCards(grid, lineToPreview));
     const isDiag =
       lineToPreview.type === 'diag_main' || lineToPreview.type === 'diag_anti';
-    const reward = calculateSwipeReward(hand, streak, isDiag, perks);
+    const reward = calculateSwipeReward(hand, streak, isDiag, perks, bossRule);
     return { hand, reward, isDiag, locked: Boolean(swipeSeq) };
-  }, [activeLine, swipeSeq, grid, streak, perks]);
+  }, [activeLine, swipeSeq, grid, streak, perks, bossRule]);
 
   const getCellFromPoint = useCallback((clientX: number, clientY: number) => {
     const el = gridRef.current;
@@ -566,6 +569,9 @@ export const Board: React.FC<BoardProps> = ({
   const previewNetText = useMemo(() => {
     if (!previewEval) return '';
     const { reward } = previewEval;
+    if (reward.taxedByBoss) {
+      return '0 pts (Taxed!)';
+    }
     if (mode === 'ante') {
       const net = reward.points - anteCost;
       const sign = net >= 0 ? '+' : '';
@@ -604,7 +610,11 @@ export const Board: React.FC<BoardProps> = ({
           </div>
         ) : (
           <div className="preview-hint-idle">
-            {swapsLeft > 0 ? (
+            {bossRule?.id === 'iron_table' ? (
+              <>
+                <strong>Iron Table Boss:</strong> Swaps locked — swipe a row or column!
+              </>
+            ) : swapsLeft > 0 ? (
               <>
                 <strong>Tap 2 cards</strong> to swap ({swapsLeft} ready) • or{' '}
                 <strong>swipe</strong> a row/col
