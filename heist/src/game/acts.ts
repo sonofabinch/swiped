@@ -144,3 +144,8 @@ export function pickGadgetChoices(current: ActiveGadgets, count = 3): BurglarGad
   const shuffled = [...eligible].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count);
 }
+
+export function pickRandomGadget(current: ActiveGadgets): BurglarGadget {
+  const picks = pickGadgetChoices(current, 1);
+  return picks[0] ?? BURGLAR_GADGET_POOL[2];
+}

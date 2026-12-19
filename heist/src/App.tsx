@@ -14,14 +14,14 @@ import {
 import { HaulCelebration } from './components/CelebrationOverlay';
 import { Hud } from './components/Hud';
 import { LootDefs } from './components/LootDefs';
-import { GadgetModal, GameOverModal, GuideModal, SettingsModal } from './components/Modals';
+import { GadgetAwardModal, GameOverModal, GuideModal, SettingsModal } from './components/Modals';
 import { LastHaulRecord, VaultWall } from './components/VaultWall';
 import {
   CAPER_CONFIG,
   DEFAULT_GADGETS,
   getLocationForFloor,
   getSecurityBossForFloor,
-  pickGadgetChoices,
+  pickRandomGadget,
   RUN_CONFIG,
 } from './game/acts';
 import { calculateSwipeHaul, findBestLineOnWall, formatCash } from './game/loot';
@@ -42,6 +42,7 @@ import {
   ActiveGadgets,
   BurglarGadget,
   EvaluatedHaul,
+  GadgetId,
   GameMode,
   GameSettings,
   GridCoord,
@@ -76,10 +77,11 @@ export const App: React.FC = () => {
   const [swipesRemaining, setSwipesRemaining] = useState(CAPER_CONFIG.baseSwipesPerFloor);
   const [swapsLeft, setSwapsLeft] = useState(1);
   const [gadgets, setGadgets] = useState<ActiveGadgets>({ ...DEFAULT_GADGETS });
-  const [gadgetDraft, setGadgetDraft] = useState<{
+  const [earnedGadgetIds, setEarnedGadgetIds] = useState<GadgetId[]>([]);
+  const [gadgetAward, setGadgetAward] = useState<{
     clearedFloor: number;
     bonusK: number;
-    choices: BurglarGadget[];
+    award: BurglarGadget;
   } | null>(null);
 
   const [streak, setStreak] = useState(0);
@@ -206,7 +208,8 @@ export const App: React.FC = () => {
     setSwipesRemaining(CAPER_CONFIG.baseSwipesPerFloor);
     setSwapsLeft(1);
     setGadgets({ ...DEFAULT_GADGETS });
-    setGadgetDraft(null);
+    setEarnedGadgetIds([]);
+    setGadgetAward(null);
     setStreak(0);
     setMaxStreak(0);
     setSwipes(0);
@@ -221,7 +224,7 @@ export const App: React.FC = () => {
   }, [dismissCelebration]);
 
   const isPaused =
-    screen !== 'playing' || showGuide || showSettings || gameOver !== null || gadgetDraft !== null;
+    screen !== 'playing' || showGuide || showSettings || gameOver !== null || gadgetAward !== null;
 
   const handleUsePeek = useCallback(() => {
     if (peekRemaining <= 0 || isPaused) return;
@@ -252,49 +255,49 @@ export const App: React.FC = () => {
     }
   }, [boss, showToast]);
 
-  const handlePickGadget = useCallback(
-    (gadget: BurglarGadget) => {
-      unlockAudio();
-      const nextGadgets: ActiveGadgets = { ...gadgets };
-      let nextVault = vault;
+  const handleClaimAward = useCallback(() => {
+    if (!gadgetAward) return;
+    unlockAudio();
+    const gadget = gadgetAward.award;
+    const nextGadgets: ActiveGadgets = { ...gadgets };
+    let nextVault = vault;
 
-      if (gadget.id === 'velvet_gloves') nextGadgets.extraSwapsPerTurn += 1;
-      else if (gadget.id === 'spare_key') {
-        nextGadgets.extraKeys += 1;
-        nextVault = addSkeletonKey(vault);
-      } else if (gadget.id === 'safe_cracker') nextGadgets.comboBonus += 30;
-      else if (gadget.id === 'lockpick_kit') nextGadgets.matchBonus += 8;
-      else if (gadget.id === 'glass_cutter') nextGadgets.diagonalsUnlocked = true;
-      else if (gadget.id === 'signal_jammer') nextGadgets.extraSwipesPerFloor += 1;
+    if (gadget.id === 'velvet_gloves') nextGadgets.extraSwapsPerTurn += 1;
+    else if (gadget.id === 'spare_key') {
+      nextGadgets.extraKeys += 1;
+      nextVault = addSkeletonKey(vault);
+    } else if (gadget.id === 'safe_cracker') nextGadgets.comboBonus += 30;
+    else if (gadget.id === 'lockpick_kit') nextGadgets.matchBonus += 8;
+    else if (gadget.id === 'glass_cutter') nextGadgets.diagonalsUnlocked = true;
+    else if (gadget.id === 'signal_jammer') nextGadgets.extraSwipesPerFloor += 1;
 
-      const nextFloor = (gadgetDraft?.clearedFloor ?? floor) + 1;
-      const nextBoss = getSecurityBossForFloor(nextFloor);
-      const nextLoc = getLocationForFloor(nextFloor);
-      const baseSwipes =
-        nextBoss?.id === 'guard_patrol' ? 5 : CAPER_CONFIG.baseSwipesPerFloor;
+    const nextFloor = gadgetAward.clearedFloor + 1;
+    const nextBoss = getSecurityBossForFloor(nextFloor);
+    const nextLoc = getLocationForFloor(nextFloor);
+    const baseSwipes =
+      nextBoss?.id === 'guard_patrol' ? 5 : CAPER_CONFIG.baseSwipesPerFloor;
 
-      setGadgets(nextGadgets);
-      setVault(nextVault);
-      setFloor(nextFloor);
-      setFloorProgressK(0);
-      setSwipesRemaining(baseSwipes + nextGadgets.extraSwipesPerFloor);
-      setSwapsLeft(
-        nextBoss?.id === 'deadbolt'
-          ? 0
-          : CAPER_CONFIG.baseSwapsPerTurn + nextGadgets.extraSwapsPerTurn
-      );
-      if (nextBoss?.id === 'silent_alarm') {
-        setStreak(0);
-      }
-      setGadgetDraft(null);
-      showToast(
-        nextBoss
-          ? `SECURITY FLOOR ${nextFloor}: ${nextBoss.title}!`
-          : `${nextLoc.name} — Equipped ${gadget.title}!`
-      );
-    },
-    [gadgets, vault, gadgetDraft, floor, showToast]
-  );
+    setGadgets(nextGadgets);
+    setEarnedGadgetIds((prev) => [...prev, gadget.id]);
+    setVault(nextVault);
+    setFloor(nextFloor);
+    setFloorProgressK(0);
+    setSwipesRemaining(baseSwipes + nextGadgets.extraSwipesPerFloor);
+    setSwapsLeft(
+      nextBoss?.id === 'deadbolt'
+        ? 0
+        : CAPER_CONFIG.baseSwapsPerTurn + nextGadgets.extraSwapsPerTurn
+    );
+    if (nextBoss?.id === 'silent_alarm') {
+      setStreak(0);
+    }
+    setGadgetAward(null);
+    showToast(
+      nextBoss
+        ? `SECURITY FLOOR ${nextFloor}: ${nextBoss.title}!`
+        : `${nextLoc.name} — ${gadget.title} active!`
+    );
+  }, [gadgets, vault, gadgetAward, showToast]);
 
   const handleCommitSwipe = useCallback(
     (line: LineSelection, haul: EvaluatedHaul, swipedItems: LootItem[]) => {
@@ -407,9 +410,9 @@ export const App: React.FC = () => {
           const bonusK = nextSwipesLeft * CAPER_CONFIG.leftoverSwipeBonusK;
           setHaulTotal(nextHaulTotal + bonusK);
           playFloorClearSound(settings.soundEnabled);
-          const choices = pickGadgetChoices(gadgets, 3);
+          const award = pickRandomGadget(gadgets);
           window.setTimeout(() => {
-            setGadgetDraft({ clearedFloor: floor, bonusK, choices });
+            setGadgetAward({ clearedFloor: floor, bonusK, award });
           }, 340);
         } else if (nextSwipesLeft <= 0) {
           const finalStats: RunStats = {
@@ -454,12 +457,12 @@ export const App: React.FC = () => {
   const floorTargetK =
     mode === 'run' ? RUN_CONFIG.getFloorTargetK(floor) : CAPER_CONFIG.getFloorTargetK(floor);
 
-  const nextDraftLocation = gadgetDraft
-    ? getLocationForFloor(gadgetDraft.clearedFloor + 1)
+  const nextDraftLocation = gadgetAward
+    ? getLocationForFloor(gadgetAward.clearedFloor + 1)
     : location;
   const isNewActOnDraft = Boolean(
-    gadgetDraft &&
-      getLocationForFloor(gadgetDraft.clearedFloor).act !== nextDraftLocation.act
+    gadgetAward &&
+      getLocationForFloor(gadgetAward.clearedFloor).act !== nextDraftLocation.act
   );
 
   return (
@@ -579,6 +582,7 @@ export const App: React.FC = () => {
             soundEnabled={settings.soundEnabled}
             peekRemaining={peekRemaining}
             boss={boss}
+            earnedGadgetIds={earnedGadgetIds}
             onToggleSound={() =>
               updateSettings({ ...settings, soundEnabled: !settings.soundEnabled })
             }
@@ -624,15 +628,15 @@ export const App: React.FC = () => {
         />
       )}
 
-      {gadgetDraft && (
-        <GadgetModal
-          clearedFloor={gadgetDraft.clearedFloor}
+      {gadgetAward && (
+        <GadgetAwardModal
+          clearedFloor={gadgetAward.clearedFloor}
           nextLocation={nextDraftLocation}
           isNewAct={isNewActOnDraft}
-          bonusK={gadgetDraft.bonusK}
-          choices={gadgetDraft.choices}
-          upcomingBoss={getSecurityBossForFloor(gadgetDraft.clearedFloor + 1)}
-          onPick={handlePickGadget}
+          bonusK={gadgetAward.bonusK}
+          award={gadgetAward.award}
+          upcomingBoss={getSecurityBossForFloor(gadgetAward.clearedFloor + 1)}
+          onContinue={handleClaimAward}
         />
       )}
 
@@ -642,6 +646,7 @@ export const App: React.FC = () => {
           highScore={highScores[gameOver.stats.mode]}
           isNewBest={gameOver.isNewBest}
           bestMissedHaul={gameOver.bestMissedHaul}
+          earnedGadgetIds={earnedGadgetIds}
           onPlayAgain={() => startNewHeist(gameOver.stats.mode)}
           onBackToMenu={() => {
             setGameOver(null);

@@ -588,6 +588,39 @@ body::before {
   transition: width 0.22s ease;
 }
 
+.hud-gear-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.hud-gear-tag {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--hud-accent);
+  opacity: 0.85;
+}
+
+.hud-gear-chip {
+  width: 21px;
+  height: 21px;
+  border-radius: 5px;
+  background: rgba(5, 13, 25, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hud-gear-svg {
+  width: 17px;
+  height: 17px;
+}
+
 .hud-pills {
   display: flex;
   align-items: center;
@@ -1933,20 +1966,176 @@ body::before {
   flex-shrink: 0;
 }
 
-/* ==================== GADGET & GAME OVER MODALS ==================== */
+/* ==================== 3D GADGET AWARD & GAME OVER MODALS ==================== */
 
-.perk-modal,
+.award-modal,
 .gameover-card {
   text-align: center;
 }
 
-.perk-heading {
+.award-stage {
+  position: relative;
+  width: 128px;
+  height: 128px;
+  margin: 12px auto 6px;
+  display: grid;
+  place-items: center;
+  perspective: 320px;
+}
+
+.award-rays {
+  position: absolute;
+  inset: -24px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(0, 229, 255, 0.22) 0deg 12deg,
+    transparent 12deg 30deg
+  );
+  filter: blur(1.5px);
+  animation: slowSpinAward 18s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes slowSpinAward {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.award-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1.5px solid var(--hud-accent);
+  box-shadow: 0 0 22px var(--hud-accent-soft), inset 0 0 18px var(--hud-accent-soft);
+  animation: awardPulseRing 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes awardPulseRing {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+.award-shadow {
+  position: absolute;
+  bottom: 8px;
+  width: 68px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85) 0%, transparent 75%);
+  filter: blur(3px);
+}
+
+.award-3d-wrap {
+  position: relative;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  animation: awardPopIn 0.48s cubic-bezier(0.18, 0.89, 0.32, 1.25) both,
+    optical3DRotate 10s ease-in-out 0.5s infinite;
+}
+
+@keyframes awardPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.award-icon-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 14px var(--hud-accent-soft));
+}
+
+.award-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--hud-accent);
+  margin-top: 2px;
+}
+
+.award-title {
   font-family: var(--font-display);
-  margin: 10px 0 4px;
-  font-size: 22px;
+  margin: 4px 0 4px;
+  font-size: 24px;
+  font-weight: 900;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #ffffff;
+  color: var(--gold-bright);
+  text-shadow: 0 0 14px rgba(255, 183, 3, 0.38);
+}
+
+.award-desc {
+  margin: 0 auto 12px;
+  max-width: 300px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--text-main);
+}
+
+.award-cta {
+  margin-top: 10px;
+}
+
+.gameover-gear-box {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(0, 229, 255, 0.05);
+  border: 1px solid rgba(0, 229, 255, 0.18);
+}
+
+.gameover-gear-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.gameover-gear-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.gameover-gear-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(5, 12, 24, 0.9);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  display: grid;
+  place-items: center;
+}
+
+.gameover-gear-svg {
+  width: 28px;
+  height: 28px;
 }
 
 .new-act-banner {

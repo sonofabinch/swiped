@@ -12,7 +12,8 @@ import {
 } from 'lucide-react';
 import { RUN_CONFIG } from '../game/acts';
 import { formatCash, getStreakMultiplier } from '../game/loot';
-import { GameMode, HeistLocation, SecurityBoss } from '../game/types';
+import { GadgetId, GameMode, HeistLocation, SecurityBoss } from '../game/types';
+import { GadgetIcon } from './GadgetIcon';
 
 interface HudProps {
   mode: GameMode;
@@ -29,6 +30,7 @@ interface HudProps {
   soundEnabled: boolean;
   peekRemaining: number;
   boss: SecurityBoss | null;
+  earnedGadgetIds: GadgetId[];
   onToggleSound: () => void;
   onOpenGuide: () => void;
   onOpenSettings: () => void;
@@ -51,6 +53,7 @@ export const Hud: React.FC<HudProps> = ({
   soundEnabled,
   peekRemaining,
   boss,
+  earnedGadgetIds,
   onToggleSound,
   onOpenGuide,
   onOpenSettings,
@@ -154,7 +157,18 @@ export const Hud: React.FC<HudProps> = ({
             </div>
           ) : (
             <div className="level-progress-wrap">
-              <span className="meta-label">Crack quota to steal a Burglar Gadget!</span>
+              {earnedGadgetIds.length > 0 ? (
+                <div className="hud-gear-row" title="Earned Burglar Gear Awards">
+                  <span className="hud-gear-tag">GEAR</span>
+                  {earnedGadgetIds.slice(-6).map((gid, idx) => (
+                    <span key={`${gid}-${idx}`} className="hud-gear-chip">
+                      <GadgetIcon id={gid} className="hud-gear-svg" />
+                    </span>
+                  ))}
+                </div>
+              ) : (
+                <span className="meta-label">Crack quota to win a Gear Award!</span>
+              )}
             </div>
           )}
 

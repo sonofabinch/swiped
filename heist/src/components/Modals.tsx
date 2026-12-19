@@ -1,8 +1,9 @@
 import React from 'react';
-import { Award, KeyRound, RotateCcw, ShieldAlert, Sparkles, Trophy, X } from 'lucide-react';
+import { ArrowRight, Award, KeyRound, RotateCcw, ShieldAlert, Trophy, X } from 'lucide-react';
 import { formatCash, HAUL_DEFINITIONS } from '../game/loot';
 import {
   BurglarGadget,
+  GadgetId,
   GameSettings,
   HeistLocation,
   HighScoreRecord,
@@ -10,6 +11,7 @@ import {
   RunStats,
   SecurityBoss,
 } from '../game/types';
+import { GadgetIcon } from './GadgetIcon';
 import { LootIcon } from './LootIcon';
 
 const ALL_TIERS: LootTier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -140,42 +142,55 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
   );
 };
 
-interface GadgetModalProps {
+interface GadgetAwardModalProps {
   clearedFloor: number;
   nextLocation: HeistLocation;
   isNewAct: boolean;
   bonusK: number;
-  choices: BurglarGadget[];
+  award: BurglarGadget;
   upcomingBoss: SecurityBoss | null;
-  onPick: (gadget: BurglarGadget) => void;
+  onContinue: () => void;
 }
 
-export const GadgetModal: React.FC<GadgetModalProps> = ({
+export const GadgetAwardModal: React.FC<GadgetAwardModalProps> = ({
   clearedFloor,
   nextLocation,
   isNewAct,
   bonusK,
-  choices,
+  award,
   upcomingBoss,
-  onPick,
+  onContinue,
 }) => {
   return (
     <div className="modal-backdrop">
-      <div className="modal-card perk-modal">
+      <div className="modal-card award-modal">
         <div className="gameover-badge">
-          <KeyRound size={15} /> FLOOR {clearedFloor} CRACKED!
+          <KeyRound size={14} /> FLOOR {clearedFloor} CRACKED!
         </div>
-        <h2 className="perk-heading">Grab a Burglar Gadget</h2>
 
-        {isNewAct && (
-          <p className="new-act-banner">
-            Entering <strong>{nextLocation.name}</strong> — {nextLocation.subtitle}!
-          </p>
-        )}
+        {/* Sculpted 3D Trophy Pedestal Showcase */}
+        <div className="award-stage">
+          <div className="award-rays" aria-hidden="true" />
+          <div className="award-ring" aria-hidden="true" />
+          <div className="award-shadow" aria-hidden="true" />
+          <div className="award-3d-wrap">
+            <GadgetIcon id={award.id} className="award-icon-svg" />
+          </div>
+        </div>
+
+        <div className="award-kicker">// GEAR AWARD UNLOCKED //</div>
+        <h2 className="award-title">{award.title}</h2>
+        <p className="award-desc">{award.description}</p>
 
         {bonusK > 0 && (
           <p className="perk-bonus">
             Spare swipes netted <strong>+{formatCash(bonusK)} getaway bonus</strong>!
+          </p>
+        )}
+
+        {isNewAct && (
+          <p className="new-act-banner">
+            Infiltrating <strong>{nextLocation.name}</strong> — {nextLocation.subtitle}
           </p>
         )}
 
@@ -189,16 +204,9 @@ export const GadgetModal: React.FC<GadgetModalProps> = ({
           </div>
         )}
 
-        <div className="perk-choices">
-          {choices.map((g) => (
-            <button key={g.id} className="perk-btn" onClick={() => onPick(g)}>
-              <div className="perk-btn-title">
-                <Sparkles size={15} /> {g.title}
-              </div>
-              <div className="perk-btn-desc">{g.description}</div>
-            </button>
-          ))}
-        </div>
+        <button className="btn-primary award-cta" onClick={onContinue}>
+          Equip &amp; Floor {clearedFloor + 1} <ArrowRight size={18} />
+        </button>
       </div>
     </div>
   );
@@ -209,6 +217,7 @@ interface GameOverModalProps {
   highScore: HighScoreRecord;
   isNewBest: boolean;
   bestMissedHaul: string | null;
+  earnedGadgetIds: GadgetId[];
   onPlayAgain: () => void;
   onBackToMenu: () => void;
 }
@@ -218,6 +227,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
   highScore,
   isNewBest,
   bestMissedHaul,
+  earnedGadgetIds,
   onPlayAgain,
   onBackToMenu,
 }) => {
@@ -270,6 +280,19 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
         {bestMissedHaul && (
           <div className="gameover-missed">
             Left in the vault: <strong>{bestMissedHaul}</strong>
+          </div>
+        )}
+
+        {earnedGadgetIds.length > 0 && (
+          <div className="gameover-gear-box">
+            <span className="gameover-gear-label">AWARDS EARNED</span>
+            <div className="gameover-gear-row">
+              {earnedGadgetIds.map((gid, idx) => (
+                <span key={`${gid}-${idx}`} className="gameover-gear-chip">
+                  <GadgetIcon id={gid} className="gameover-gear-svg" />
+                </span>
+              ))}
+            </div>
           </div>
         )}
 
