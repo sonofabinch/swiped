@@ -58,6 +58,7 @@ export interface GameSettings {
   soundEnabled: boolean;
   diagonalsEnabled: boolean;
   sensorPipsEnabled: boolean;
+  showNumbers: boolean;
 }
 
 export type GadgetId =

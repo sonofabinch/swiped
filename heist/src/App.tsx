@@ -490,8 +490,8 @@ export const App: React.FC = () => {
             </div>
             <h1 className="brand-title">SWIPE</h1>
             <p className="brand-tagline">
-              Crack 25 safe-deposit boxes! Match identical treasures or nail{' '}
-              <strong>1–9 Vault Combos</strong> with <strong>Skeleton Key Wilds</strong>.
+              Crack 25 safe-deposit boxes! Match identical 3D treasures or line up{' '}
+              <strong>Vault Combos</strong> with <strong>Skeleton Key Wilds</strong>.
             </p>
 
             {/* 3-Act Heist Roadmap Strip */}
@@ -558,7 +558,7 @@ export const App: React.FC = () => {
             <Sparkles size={15} />
             <span>
               <strong>Easy to learn:</strong> Match identical treasures (pairs, triples, 4-of-a-kind)
-              or 5 numbers in sequence (<strong>Vault Combo</strong>)!
+              or 5 in sequence—toggle numbers anytime in Settings!
             </span>
           </div>
         </main>
@@ -598,6 +598,7 @@ export const App: React.FC = () => {
             boss={boss}
             diagonalsEnabled={diagonalsActive}
             sensorPipsEnabled={settings.sensorPipsEnabled}
+            showNumbers={settings.showNumbers}
             soundEnabled={settings.soundEnabled}
             disabled={isPaused}
             hintLine={hintLine}

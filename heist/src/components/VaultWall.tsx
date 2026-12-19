@@ -46,6 +46,7 @@ interface VaultWallProps {
   boss: SecurityBoss | null;
   diagonalsEnabled: boolean;
   sensorPipsEnabled: boolean;
+  showNumbers: boolean;
   soundEnabled: boolean;
   disabled: boolean;
   hintLine: LineSelection | null;
@@ -96,6 +97,7 @@ export const VaultWall: React.FC<VaultWallProps> = ({
   boss,
   diagonalsEnabled,
   sensorPipsEnabled,
+  showNumbers,
   soundEnabled,
   disabled,
   hintLine,
@@ -659,6 +661,7 @@ export const VaultWall: React.FC<VaultWallProps> = ({
                   <div key={coordKey} className="grid-slot">
                     <LootTile
                       item={item}
+                      showNumbers={showNumbers}
                       isSelected={isSelected}
                       isScoringTile={isScoringTile}
                       animPlan={animPlan}
@@ -673,6 +676,7 @@ export const VaultWall: React.FC<VaultWallProps> = ({
 
             <CelebrationOverlay
               celebration={celebration}
+              showNumbers={showNumbers}
               onDismiss={onDismissCelebration}
             />
           </div>
@@ -703,7 +707,7 @@ export const VaultWall: React.FC<VaultWallProps> = ({
                     key={`${item.id}-${idx}`}
                     className={`lh-chip loot-cubby ${isMatch ? 'is-match' : 'is-dim'}`}
                   >
-                    {item.tier}
+                    {showNumbers && item.tier}
                     <LootIcon tier={item.tier} className="lh-chip-svg" />
                   </span>
                 );

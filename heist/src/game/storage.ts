@@ -7,6 +7,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   soundEnabled: true,
   diagonalsEnabled: false,
   sensorPipsEnabled: true,
+  showNumbers: false,
 };
 
 export const EMPTY_HIGH_SCORE: HighScoreRecord = {

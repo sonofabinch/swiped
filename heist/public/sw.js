@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-heist-v4';
+const CACHE_NAME = 'swipe-heist-v5';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

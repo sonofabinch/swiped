@@ -27,6 +27,7 @@ export interface TileAnimPlan {
 
 export interface LootTileProps {
   item: LootItem;
+  showNumbers: boolean;
   isSelected: boolean;
   isScoringTile: boolean;
   animPlan: TileAnimPlan | null;
@@ -86,6 +87,7 @@ function getAnimClassesAndStyle(
 export const LootTile: React.FC<LootTileProps> = React.memo(
   ({
     item,
+    showNumbers,
     isSelected,
     isScoringTile,
     animPlan,
@@ -137,6 +139,7 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
         className={[
           'loot-tile',
           'loot-cubby',
+          !showNumbers ? 'is-objects-only' : '',
           reverseDrift ? 'is-drift-rev' : '',
           isSelected ? 'is-selected' : '',
           isScoringTile ? 'is-scoring' : '',
@@ -153,10 +156,12 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
         {/* Precision FUI obsidian-glass corner reticles */}
         <div className="tile-fui-corners" aria-hidden="true" />
 
-        {/* Clean crisp vault numeral (1-9) */}
-        <div className="tile-top-row">
-          <span className="tile-number">{item.tier}</span>
-        </div>
+        {/* Optional vault numeral (1-9) — hidden by default in Objects-Only mode */}
+        {showNumbers && (
+          <div className="tile-top-row">
+            <span className="tile-number">{item.tier}</span>
+          </div>
+        )}
 
         {/* 3D Floating Natural-Color Treasure Stage */}
         <div className="tile-3d-stage">

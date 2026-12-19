@@ -984,6 +984,27 @@ body::before {
   margin-top: 0;
 }
 
+/* Objects-Only mode: let the sculpted 3D treasure fill and center the whole cubby! */
+.loot-tile.is-objects-only {
+  padding: 2px;
+}
+
+.loot-tile.is-objects-only .tile-3d-stage {
+  margin-top: 0;
+}
+
+.loot-tile.is-objects-only .tile-3d-object {
+  width: 98%;
+  height: 98%;
+}
+
+.loot-tile.is-objects-only .tile-svg-icon {
+  width: 100%;
+  height: 100%;
+  max-width: 66px;
+  max-height: 66px;
+}
+
 /* Soft floating ground shadow on the obsidian glass bed (shifts opposite to 3D tilt!) */
 .tile-3d-shadow {
   position: absolute;
@@ -1808,6 +1829,33 @@ body::before {
   font-size: 13px;
   line-height: 1.4;
   color: var(--text-muted);
+}
+
+.guide-order-strip {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  padding: 7px 6px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: rgba(5, 11, 22, 0.85);
+  border: 1px solid rgba(0, 229, 255, 0.22);
+}
+
+.guide-order-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.guide-order-svg {
+  width: 24px;
+  height: 24px;
 }
 
 .hands-table {

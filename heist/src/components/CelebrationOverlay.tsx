@@ -15,6 +15,7 @@ export interface HaulCelebration {
 
 interface CelebrationOverlayProps {
   celebration: HaulCelebration | null;
+  showNumbers: boolean;
   onDismiss: () => void;
 }
 
@@ -31,6 +32,7 @@ const BURST_PARTICLES = Array.from({ length: 22 }, (_, i) => {
 
 export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
   celebration,
+  showNumbers,
   onDismiss,
 }) => {
   if (!celebration) return null;
@@ -115,7 +117,7 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
                   key={`${item.id}-${idx}`}
                   className={`mini-loot loot-cubby ${isMatch ? 'is-match' : 'is-dim'}`}
                 >
-                  <span className="mini-loot-num">{item.tier}</span>
+                  {showNumbers && <span className="mini-loot-num">{item.tier}</span>}
                   <LootIcon tier={item.tier} className="mini-loot-svg" />
                 </span>
               );

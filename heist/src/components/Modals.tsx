@@ -6,9 +6,13 @@ import {
   GameSettings,
   HeistLocation,
   HighScoreRecord,
+  LootTier,
   RunStats,
   SecurityBoss,
 } from '../game/types';
+import { LootIcon } from './LootIcon';
+
+const ALL_TIERS: LootTier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 interface GuideModalProps {
   onClose: () => void;
@@ -26,9 +30,17 @@ export const GuideModal: React.FC<GuideModalProps> = ({ onClose }) => {
         </div>
         <p className="modal-sub">
           Tap any 2 boxes to <strong>Swap</strong> (1 free per swipe), then swipe across any row or
-          column! Match identical treasures or crack <strong>5-number Vault Combos</strong>.{' '}
-          <strong>Skeleton Keys</strong> are <strong>WILD</strong> and match any treasure!
+          column! Match identical treasures or line up 5 in rarity order (<strong>Vault Combo</strong>
+          ). <strong>Skeleton Keys</strong> are <strong>WILD</strong>!
         </p>
+        <div className="guide-order-strip" aria-label="Treasure order 1 to 9">
+          {ALL_TIERS.map((t) => (
+            <span key={t} className="guide-order-item">
+              <LootIcon tier={t} className="guide-order-svg" />
+              <span>{t}</span>
+            </span>
+          ))}
+        </div>
         <div className="hands-table">
           {HAUL_DEFINITIONS.map((h) => (
             <div key={h.id} className="hand-row">
@@ -69,6 +81,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
         </div>
 
         <div className="settings-list">
+          <label className="setting-item">
+            <div>
+              <div className="setting-title">Show Vault Numbers (1–9)</div>
+              <div className="setting-desc">
+                Off = pure 3D treasures only • On = show numbers for spotting Vault Combos
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={settings.showNumbers}
+              onChange={() => toggle('showNumbers')}
+            />
+          </label>
+
           <label className="setting-item">
             <div>
               <div className="setting-title">Vault Sensor Pips</div>
