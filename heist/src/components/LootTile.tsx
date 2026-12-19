@@ -1,6 +1,6 @@
 import React from 'react';
-import { COLOR_NAMES, LOOT_META } from '../game/loot';
-import { LootColor, LootItem } from '../game/types';
+import { LOOT_META } from '../game/loot';
+import { LootItem } from '../game/types';
 import { LootIcon } from './LootIcon';
 
 export type TileAnimMode =
@@ -35,13 +35,6 @@ export interface LootTileProps {
   isJustSwapped: boolean;
 }
 
-const COLOR_PIP: Record<LootColor, string> = {
-  R: '◆',
-  B: '●',
-  G: '▲',
-  Y: '★',
-};
-
 function getAnimClassesAndStyle(
   animPlan: TileAnimPlan | null,
   dealSeq: number
@@ -50,7 +43,6 @@ function getAnimClassesAndStyle(
   style: React.CSSProperties;
 } {
   // Deterministic, asynchronous optical-illusion micro-rotation phase per tile
-  // so no two neighboring treasures drift in sync!
   const driftDur = (9.4 + ((dealSeq * 17) % 11) * 0.42).toFixed(2);
   const driftDelay = (-(((dealSeq * 2.37) % 12.5))).toFixed(2);
   const baseDriftVars: Record<string, string | number> = {
@@ -144,7 +136,7 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
         key={item.dealSeq}
         className={[
           'loot-tile',
-          `loot-color-${item.color.toLowerCase()}`,
+          'loot-cubby',
           reverseDrift ? 'is-drift-rev' : '',
           isSelected ? 'is-selected' : '',
           isScoringTile ? 'is-scoring' : '',
@@ -156,24 +148,21 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
           .filter(Boolean)
           .join(' ')}
         style={style}
-        aria-label={`${COLOR_NAMES[item.color]} ${meta.name} (${item.tier})`}
+        aria-label={`${meta.name} (${item.tier})`}
       >
-        {/* Precision FUI corner reticles */}
+        {/* Precision FUI obsidian-glass corner reticles */}
         <div className="tile-fui-corners" aria-hidden="true" />
 
-        {/* Top bar: Luminous Geometric Number + Channel Pip */}
+        {/* Clean crisp vault numeral (1-9) */}
         <div className="tile-top-row">
           <span className="tile-number">{item.tier}</span>
-          <span className="tile-color-pip" aria-hidden="true">
-            {COLOR_PIP[item.color]}
-          </span>
         </div>
 
-        {/* 3D Floating Object Stage with Counter-Shifting Shadow & Micro-Rotation */}
+        {/* 3D Floating Natural-Color Treasure Stage */}
         <div className="tile-3d-stage">
           <div className="tile-3d-shadow" aria-hidden="true" />
           <div className="tile-3d-object">
-            <LootIcon tier={item.tier} color={item.color} className="tile-svg-icon" />
+            <LootIcon tier={item.tier} className="tile-svg-icon" />
           </div>
         </div>
       </div>

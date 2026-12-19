@@ -5,7 +5,6 @@ import {
   HaulRankId,
   LineSelection,
   LineType,
-  LootColor,
   LootItem,
   LootTier,
   SecurityBoss,
@@ -18,22 +17,15 @@ export interface LootMeta {
 }
 
 export const LOOT_META: Record<LootTier, LootMeta> = {
-  1: { tier: 1, name: 'Coin Pouch', shortName: 'Pouch' },
-  2: { tier: 2, name: 'Pocket Watch', shortName: 'Watch' },
-  3: { tier: 3, name: 'Gem Ring', shortName: 'Ring' },
-  4: { tier: 4, name: 'Royal Chalice', shortName: 'Chalice' },
-  5: { tier: 5, name: 'Medallion', shortName: 'Amulet' },
+  1: { tier: 1, name: 'Gold Coins', shortName: 'Coins' },
+  2: { tier: 2, name: 'Brass Pocket Watch', shortName: 'Watch' },
+  3: { tier: 3, name: 'Ruby Ring', shortName: 'Ring' },
+  4: { tier: 4, name: 'Emerald Chalice', shortName: 'Chalice' },
+  5: { tier: 5, name: 'Sapphire Medallion', shortName: 'Amulet' },
   6: { tier: 6, name: 'Jeweled Dagger', shortName: 'Dagger' },
   7: { tier: 7, name: 'Fabergé Egg', shortName: 'Egg' },
   8: { tier: 8, name: 'Royal Crown', shortName: 'Crown' },
   9: { tier: 9, name: 'Star Diamond', shortName: 'Diamond' },
-};
-
-export const COLOR_NAMES: Record<LootColor, string> = {
-  R: 'Ruby',
-  B: 'Sapphire',
-  G: 'Emerald',
-  Y: 'Gold',
 };
 
 export interface HaulDefinition {
@@ -46,15 +38,13 @@ export interface HaulDefinition {
 }
 
 export const HAUL_DEFINITIONS: HaulDefinition[] = [
-  { id: 'master_heist', label: 'Master Heist', shortLabel: 'MASTER', baseValue: 320, tier: 10, example: '4 matching items + Skeleton Key' },
-  { id: 'crown_jewel_caper', label: 'Crown Jewel Caper', shortLabel: 'CROWN CAPER', baseValue: 300, tier: 9, example: '5-6-7-8-9 all in one color' },
-  { id: 'vault_cracker', label: 'Vault Cracker', shortLabel: 'CRACKER', baseValue: 180, tier: 8, example: '5 numbers in order, same color' },
-  { id: 'grand_larceny', label: 'Grand Larceny', shortLabel: '4 OF A KIND', baseValue: 120, tier: 7, example: '4 identical treasures' },
-  { id: 'full_duffel', label: 'Full Duffel', shortLabel: 'FULL DUFFEL', baseValue: 85, tier: 6, example: '3 of one item + 2 of another' },
-  { id: 'color_sweep', label: 'Color Sweep', shortLabel: 'COLOR SWEEP', baseValue: 65, tier: 5, example: 'Any 5 of the same gem color' },
-  { id: 'vault_combo', label: 'Vault Combo', shortLabel: 'VAULT COMBO', baseValue: 50, tier: 4, example: '5 numbers in sequence (e.g. 3-4-5-6-7)' },
-  { id: 'hat_trick', label: 'Hat Trick', shortLabel: 'HAT TRICK', baseValue: 35, tier: 3, example: '3 identical treasures' },
-  { id: 'twin_haul', label: 'Twin Haul', shortLabel: 'TWIN HAUL', baseValue: 22, tier: 2, example: '2 separate matching pairs' },
+  { id: 'master_heist', label: 'Master Heist', shortLabel: 'MASTER', baseValue: 320, tier: 8, example: '4 matching items + Skeleton Key' },
+  { id: 'crown_jewel_caper', label: 'Crown Jewel Caper', shortLabel: 'CROWN CAPER', baseValue: 220, tier: 7, example: 'Top combo: 5-6-7-8-9 in any order' },
+  { id: 'grand_larceny', label: 'Grand Larceny', shortLabel: '4 OF A KIND', baseValue: 130, tier: 6, example: '4 identical treasures' },
+  { id: 'full_duffel', label: 'Full Duffel', shortLabel: 'FULL DUFFEL', baseValue: 90, tier: 5, example: '3 of one item + 2 of another' },
+  { id: 'vault_combo', label: 'Vault Combo', shortLabel: 'VAULT COMBO', baseValue: 65, tier: 4, example: 'Any 5 numbers in sequence (e.g. 2-3-4-5-6)' },
+  { id: 'hat_trick', label: 'Hat Trick', shortLabel: 'HAT TRICK', baseValue: 40, tier: 3, example: '3 identical treasures' },
+  { id: 'twin_haul', label: 'Twin Haul', shortLabel: 'TWIN HAUL', baseValue: 24, tier: 2, example: '2 separate matching pairs' },
   { id: 'double_take', label: 'Double Take', shortLabel: 'PAIR', baseValue: 12, tier: 1, example: '2 matching treasures' },
   { id: 'empty_boxes', label: 'Empty Boxes', shortLabel: 'CLEAR', baseValue: 0, tier: 0, example: 'No match — swaps in 5 fresh boxes' },
 ];
@@ -128,10 +118,6 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     return { ...def, scoringIndices: allIndices, rankScore: encodeRankScore(def.tier, [9]) };
   }
 
-  const isColorSweep = naturalEntries.every(
-    ({ item }) => item.color === naturalEntries[0].item.color
-  );
-
   const tierGroups = new Map<LootTier, number[]>();
   naturalEntries.forEach(({ item, idx }) => {
     const existing = tierGroups.get(item.tier);
@@ -159,26 +145,18 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     };
   }
 
-  // 2 & 3. Crown Jewel Caper (5-6-7-8-9 same color) / Vault Cracker (any 5-run same color)
+  // 2. Crown Jewel Caper (Top Vault Combo: 5-6-7-8-9)
   const comboHigh = allNaturalDistinct ? findBestComboHigh(groups.map(([t]) => t)) : 0;
-  if (isColorSweep && comboHigh > 0) {
-    if (comboHigh === 9) {
-      const def = HAUL_DEF_MAP.crown_jewel_caper;
-      return {
-        ...def,
-        scoringIndices: allIndices,
-        rankScore: encodeRankScore(def.tier, [9]),
-      };
-    }
-    const def = HAUL_DEF_MAP.vault_cracker;
+  if (comboHigh === 9) {
+    const def = HAUL_DEF_MAP.crown_jewel_caper;
     return {
       ...def,
       scoringIndices: allIndices,
-      rankScore: encodeRankScore(def.tier, [comboHigh]),
+      rankScore: encodeRankScore(def.tier, [9]),
     };
   }
 
-  // 4. Grand Larceny (4 of a Kind)
+  // 3. Grand Larceny (4 of a Kind)
   if (maxNaturalCount + wildCount >= 4) {
     const def = HAUL_DEF_MAP.grand_larceny;
     const kicker = groups[1]?.[0] ?? 9;
@@ -189,7 +167,7 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     };
   }
 
-  // 5. Full Duffel (3 + 2)
+  // 4. Full Duffel (3 + 2)
   if (
     groups.length >= 2 &&
     ((maxNaturalCount === 3 && groups[1][1].length === 2) ||
@@ -203,21 +181,7 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     };
   }
 
-  // 6. Color Sweep (Flush)
-  if (isColorSweep) {
-    const def = HAUL_DEF_MAP.color_sweep;
-    const kickers = [
-      ...Array(wildCount).fill(9),
-      ...naturalEntries.map(({ item }) => item.tier).sort((a, b) => b - a),
-    ].slice(0, 5);
-    return {
-      ...def,
-      scoringIndices: allIndices,
-      rankScore: encodeRankScore(def.tier, kickers),
-    };
-  }
-
-  // 7. Vault Combo (Straight)
+  // 5. Vault Combo (Any 5 sequential numbers: 1-2-3-4-5 through 4-5-6-7-8)
   if (comboHigh > 0) {
     const def = HAUL_DEF_MAP.vault_combo;
     return {
@@ -227,7 +191,7 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     };
   }
 
-  // 8. Hat Trick (3 of a Kind)
+  // 6. Hat Trick (3 of a Kind)
   if (maxNaturalCount + wildCount >= 3) {
     const def = HAUL_DEF_MAP.hat_trick;
     const kickers = [topTier, ...groups.slice(1).map(([t]) => t)];
@@ -238,7 +202,7 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     };
   }
 
-  // 9. Twin Haul (Two Pair)
+  // 7. Twin Haul (Two Pair)
   if (groups.length >= 2 && maxNaturalCount === 2 && groups[1][1].length === 2) {
     const def = HAUL_DEF_MAP.twin_haul;
     const kickers = [topTier, groups[1][0], groups[2]?.[0] ?? 0];
@@ -249,7 +213,7 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     };
   }
 
-  // 10. Double Take (One Pair)
+  // 8. Double Take (One Pair)
   if (maxNaturalCount + wildCount >= 2) {
     const def = HAUL_DEF_MAP.double_take;
     const kickers = [topTier, ...groups.slice(1).map(([t]) => t)];
@@ -260,7 +224,7 @@ export function evaluateHaul(items: LootItem[]): EvaluatedHaul {
     };
   }
 
-  // 11. Empty Boxes (No Match)
+  // 9. Empty Boxes (No Match)
   const def = HAUL_DEF_MAP.empty_boxes;
   return {
     ...def,
@@ -302,13 +266,10 @@ export function calculateSwipeHaul(
   let base = blockedByBoss ? 0 : haul.baseValue;
   if (gadgets && !isEmpty && !blockedByBoss) {
     if (
-      gadgets.sweepComboBonus > 0 &&
-      (haul.id === 'color_sweep' ||
-        haul.id === 'vault_combo' ||
-        haul.id === 'vault_cracker' ||
-        haul.id === 'crown_jewel_caper')
+      gadgets.comboBonus > 0 &&
+      (haul.id === 'vault_combo' || haul.id === 'crown_jewel_caper')
     ) {
-      base += gadgets.sweepComboBonus;
+      base += gadgets.comboBonus;
     }
     if (
       gadgets.matchBonus > 0 &&

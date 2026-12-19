@@ -1,7 +1,7 @@
-import { GridCoord, LootColor, LootItem, LootTier } from './types';
+import { GridCoord, LootItem, LootTier } from './types';
 
-const COLORS: LootColor[] = ['R', 'B', 'G', 'Y'];
 const TIERS: LootTier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const COPIES_PER_TIER = 4; // 9 treasures × 4 copies = 36 items + 2 Wild Keys = 38 total
 
 export interface VaultState {
   grid: LootItem[][];
@@ -37,12 +37,11 @@ export function shuffleItems<T>(items: T[], rngState: number): { shuffled: T[]; 
 
 export function createLootPool(keyCount = 2): LootItem[] {
   const pool: LootItem[] = [];
-  for (const color of COLORS) {
-    for (const tier of TIERS) {
+  for (const tier of TIERS) {
+    for (let copy = 1; copy <= COPIES_PER_TIER; copy++) {
       pool.push({
-        id: `${tier}${color}`,
+        id: `${tier}_${copy}`,
         tier,
-        color,
         isWild: false,
         dealSeq: 0,
       });
@@ -52,7 +51,6 @@ export function createLootPool(keyCount = 2): LootItem[] {
     pool.push({
       id: `KEY_${k}`,
       tier: 9,
-      color: 'Y',
       isWild: true,
       dealSeq: 0,
     });
@@ -103,7 +101,6 @@ export function addSkeletonKey(vault: VaultState): VaultState {
   const newKey: LootItem = {
     id: `KEY_${nextKeyNum}`,
     tier: 9,
-    color: 'Y',
     isWild: true,
     dealSeq: 0,
   };

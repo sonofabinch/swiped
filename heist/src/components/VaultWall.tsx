@@ -701,12 +701,10 @@ export const VaultWall: React.FC<VaultWallProps> = ({
                 return (
                   <span
                     key={`${item.id}-${idx}`}
-                    className={`lh-chip loot-color-${item.color.toLowerCase()} ${
-                      isMatch ? 'is-match' : 'is-dim'
-                    }`}
+                    className={`lh-chip loot-cubby ${isMatch ? 'is-match' : 'is-dim'}`}
                   >
                     {item.tier}
-                    <LootIcon tier={item.tier} color={item.color} className="lh-chip-svg" />
+                    <LootIcon tier={item.tier} className="lh-chip-svg" />
                   </span>
                 );
               })}

@@ -26,8 +26,8 @@ export const GuideModal: React.FC<GuideModalProps> = ({ onClose }) => {
         </div>
         <p className="modal-sub">
           Tap any 2 boxes to <strong>Swap</strong> (1 free per swipe), then swipe across any row or
-          column! <strong>Skeleton Keys</strong> are <strong>WILD</strong> and match any color or
-          treasure!
+          column! Match identical treasures or crack <strong>5-number Vault Combos</strong>.{' '}
+          <strong>Skeleton Keys</strong> are <strong>WILD</strong> and match any treasure!
         </p>
         <div className="hands-table">
           {HAUL_DEFINITIONS.map((h) => (

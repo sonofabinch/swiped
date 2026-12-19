@@ -262,7 +262,7 @@ export const App: React.FC = () => {
       else if (gadget.id === 'spare_key') {
         nextGadgets.extraKeys += 1;
         nextVault = addSkeletonKey(vault);
-      } else if (gadget.id === 'color_scanner') nextGadgets.sweepComboBonus += 25;
+      } else if (gadget.id === 'safe_cracker') nextGadgets.comboBonus += 30;
       else if (gadget.id === 'lockpick_kit') nextGadgets.matchBonus += 8;
       else if (gadget.id === 'glass_cutter') nextGadgets.diagonalsUnlocked = true;
       else if (gadget.id === 'signal_jammer') nextGadgets.extraSwipesPerFloor += 1;
@@ -490,7 +490,7 @@ export const App: React.FC = () => {
             </div>
             <h1 className="brand-title">SWIPE</h1>
             <p className="brand-tagline">
-              Crack 25 safe-deposit boxes! Match treasures, sweep colors, and nail{' '}
+              Crack 25 safe-deposit boxes! Match identical treasures or nail{' '}
               <strong>1–9 Vault Combos</strong> with <strong>Skeleton Key Wilds</strong>.
             </p>
 
@@ -557,8 +557,8 @@ export const App: React.FC = () => {
           <div className="menu-tip">
             <Sparkles size={15} />
             <span>
-              <strong>No cards required!</strong> Match identical treasures, 5 of one color, or 5
-              numbers in order (<strong>Vault Combo</strong>).
+              <strong>Easy to learn:</strong> Match identical treasures (pairs, triples, 4-of-a-kind)
+              or 5 numbers in sequence (<strong>Vault Combo</strong>)!
             </span>
           </div>
         </main>

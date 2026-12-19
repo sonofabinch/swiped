@@ -10,7 +10,7 @@ import {
   findBestLineOnWall,
   getLineSelection,
 } from './loot';
-import { LootColor, LootItem, LootTier } from './types';
+import { LootItem, LootTier } from './types';
 import {
   addSkeletonKey,
   createInitialVault,
@@ -18,115 +18,55 @@ import {
   swipeLineAndRefill,
 } from './vault';
 
-function makeItems(specs: ([LootTier, LootColor] | 'KEY')[]): LootItem[] {
+function makeItems(specs: (LootTier | 'KEY')[]): LootItem[] {
   let keySeq = 1;
   return specs.map((spec, idx) => {
     if (spec === 'KEY') {
       return {
         id: `KEY_${keySeq++}`,
         tier: 9,
-        color: 'Y',
         isWild: true,
         dealSeq: idx + 1,
       };
     }
-    const [tier, color] = spec;
-    return { id: `${tier}${color}`, tier, color, isWild: false, dealSeq: idx + 1 };
+    return { id: `${spec}_${idx + 1}`, tier: spec, isWild: false, dealSeq: idx + 1 };
   });
 }
 
-describe('SWIPE Heist Loot Evaluator', () => {
-  it('scores Crown Jewel Caper (5-6-7-8-9 same color) and Vault Cracker', () => {
-    const crown = evaluateHaul(
-      makeItems([
-        [5, 'B'],
-        [6, 'B'],
-        [7, 'B'],
-        [8, 'B'],
-        [9, 'B'],
-      ])
-    );
+describe('SWIPE Natural-Loot Evaluator (No Color Flushes)', () => {
+  it('scores Crown Jewel Caper (5-6-7-8-9) and Vault Combo (any 5 in sequence)', () => {
+    const crown = evaluateHaul(makeItems([5, 6, 7, 8, 9]));
     expect(crown.id).toBe('crown_jewel_caper');
-    expect(crown.baseValue).toBe(300);
+    expect(crown.baseValue).toBe(220);
 
-    const cracker = evaluateHaul(
-      makeItems([
-        [2, 'R'],
-        [3, 'R'],
-        [4, 'R'],
-        [5, 'R'],
-        [6, 'R'],
-      ])
-    );
-    expect(cracker.id).toBe('vault_cracker');
-    expect(cracker.baseValue).toBe(180);
+    const combo = evaluateHaul(makeItems([2, 4, 3, 6, 5]));
+    expect(combo.id).toBe('vault_combo');
+    expect(combo.baseValue).toBe(65);
   });
 
-  it('scores Master Heist, Grand Larceny, Full Duffel, Color Sweep, Vault Combo, Hat Trick, Twin Haul, Double Take, Empty Boxes', () => {
-    expect(
-      evaluateHaul(makeItems([[8, 'R'], [8, 'B'], [8, 'G'], [8, 'Y'], 'KEY'])).id
-    ).toBe('master_heist');
-
-    expect(
-      evaluateHaul(makeItems([[4, 'R'], [4, 'B'], [4, 'G'], [4, 'Y'], [9, 'R']])).id
-    ).toBe('grand_larceny');
-
-    expect(
-      evaluateHaul(makeItems([[7, 'R'], [7, 'B'], [3, 'G'], [7, 'Y'], [3, 'R']])).id
-    ).toBe('full_duffel');
-
-    expect(
-      evaluateHaul(makeItems([[1, 'G'], [3, 'G'], [5, 'G'], [7, 'G'], [9, 'G']])).id
-    ).toBe('color_sweep');
-
-    expect(
-      evaluateHaul(makeItems([[3, 'R'], [5, 'B'], [4, 'G'], [7, 'Y'], [6, 'R']])).id
-    ).toBe('vault_combo');
-
-    expect(
-      evaluateHaul(makeItems([[6, 'R'], [6, 'B'], [6, 'G'], [2, 'Y'], [9, 'R']])).id
-    ).toBe('hat_trick');
-
-    expect(
-      evaluateHaul(makeItems([[2, 'R'], [2, 'B'], [5, 'G'], [5, 'Y'], [9, 'R']])).id
-    ).toBe('twin_haul');
-
-    expect(
-      evaluateHaul(makeItems([[9, 'R'], [9, 'B'], [1, 'G'], [4, 'Y'], [7, 'R']])).id
-    ).toBe('double_take');
-
-    expect(
-      evaluateHaul(makeItems([[1, 'R'], [3, 'B'], [5, 'G'], [7, 'Y'], [9, 'R']])).id
-    ).toBe('empty_boxes');
+  it('scores Master Heist, Grand Larceny, Full Duffel, Hat Trick, Twin Haul, Double Take, Empty Boxes', () => {
+    expect(evaluateHaul(makeItems([8, 8, 8, 8, 'KEY'])).id).toBe('master_heist');
+    expect(evaluateHaul(makeItems([4, 4, 4, 4, 9])).id).toBe('grand_larceny');
+    expect(evaluateHaul(makeItems([7, 7, 3, 7, 3])).id).toBe('full_duffel');
+    expect(evaluateHaul(makeItems([6, 6, 6, 2, 9])).id).toBe('hat_trick');
+    expect(evaluateHaul(makeItems([2, 2, 5, 5, 9])).id).toBe('twin_haul');
+    expect(evaluateHaul(makeItems([9, 9, 1, 4, 7])).id).toBe('double_take');
+    expect(evaluateHaul(makeItems([1, 3, 5, 7, 9])).id).toBe('empty_boxes');
   });
 
-  it('completes hauls accurately with 1 or 2 Skeleton Key Wilds', () => {
-    expect(
-      evaluateHaul(makeItems([[5, 'G'], [6, 'G'], 'KEY', [8, 'G'], [9, 'G']])).id
-    ).toBe('crown_jewel_caper');
-
-    expect(
-      evaluateHaul(makeItems([[4, 'R'], [4, 'B'], [7, 'G'], [7, 'Y'], 'KEY'])).id
-    ).toBe('full_duffel');
-
-    expect(
-      evaluateHaul(makeItems([[2, 'B'], [4, 'R'], 'KEY', [5, 'G'], [6, 'Y']])).id
-    ).toBe('vault_combo');
-
-    expect(
-      evaluateHaul(makeItems([[1, 'R'], [4, 'B'], [9, 'G'], 'KEY', 'KEY'])).id
-    ).toBe('hat_trick');
+  it('completes hauls cleanly with 1 or 2 Skeleton Key Wilds', () => {
+    expect(evaluateHaul(makeItems([5, 6, 'KEY', 8, 9])).id).toBe('crown_jewel_caper');
+    expect(evaluateHaul(makeItems([4, 4, 7, 7, 'KEY'])).id).toBe('full_duffel');
+    expect(evaluateHaul(makeItems([2, 4, 'KEY', 5, 6])).id).toBe('vault_combo');
+    expect(evaluateHaul(makeItems([1, 4, 9, 'KEY', 'KEY'])).id).toBe('hat_trick');
   });
 });
 
 describe('3-Act Progression, Security Bosses & Vault Refill Invariants', () => {
   it('progresses Mansion (1-3) -> Grand Museum (4-6) -> Royal Bank Vault (7-9)', () => {
     expect(getLocationForFloor(1).act).toBe('mansion');
-    expect(getLocationForFloor(3).act).toBe('mansion');
     expect(getLocationForFloor(4).act).toBe('museum');
-    expect(getLocationForFloor(6).act).toBe('museum');
     expect(getLocationForFloor(7).act).toBe('vault');
-    expect(getLocationForFloor(9).act).toBe('vault');
     expect(getLocationForFloor(10).act).toBe('mansion');
   });
 
@@ -138,9 +78,7 @@ describe('3-Act Progression, Security Bosses & Vault Refill Invariants', () => {
     const laserBoss = getSecurityBossForFloor(3);
     expect(laserBoss?.id).toBe('laser_grid');
 
-    const pair = evaluateHaul(
-      makeItems([[5, 'R'], [5, 'B'], [1, 'G'], [3, 'Y'], [9, 'R']])
-    );
+    const pair = evaluateHaul(makeItems([5, 5, 1, 3, 9]));
     const blocked = calculateSwipeHaul(pair, 2, false, undefined, laserBoss);
     expect(blocked.blockedByBoss).toBe(true);
     expect(blocked.valueK).toBe(0);

@@ -113,12 +113,10 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
               return (
                 <span
                   key={`${item.id}-${idx}`}
-                  className={`mini-loot loot-color-${item.color.toLowerCase()} ${
-                    isMatch ? 'is-match' : 'is-dim'
-                  }`}
+                  className={`mini-loot loot-cubby ${isMatch ? 'is-match' : 'is-dim'}`}
                 >
                   <span className="mini-loot-num">{item.tier}</span>
-                  <LootIcon tier={item.tier} color={item.color} className="mini-loot-svg" />
+                  <LootIcon tier={item.tier} className="mini-loot-svg" />
                 </span>
               );
             })}

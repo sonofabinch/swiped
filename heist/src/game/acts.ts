@@ -54,7 +54,6 @@ export const RUN_CONFIG = {
   floorClearBonusK: 25,
   baseSwapsPerTurn: 1,
   getCutCostK(floor: number): number {
-    // Relaxed Fence's Cut per swipe: F1=-$16K, F2=-$20K, F3=-$24K...
     return 16 + (floor - 1) * 4;
   },
   getFloorTargetK(floor: number): number {
@@ -66,7 +65,7 @@ export const SECURITY_BOSSES: SecurityBoss[] = [
   {
     id: 'laser_grid',
     title: 'Laser Grid',
-    description: 'Double Takes & Twin Hauls trip the lasers ($0K) — go for Hat Tricks, Combos & Sweeps!',
+    description: 'Double Takes & Twin Hauls trip lasers ($0K) — go for Hat Tricks, Vault Combos & Full Duffels!',
   },
   {
     id: 'deadbolt',
@@ -94,7 +93,7 @@ export function getSecurityBossForFloor(floor: number): SecurityBoss | null {
 export const DEFAULT_GADGETS: ActiveGadgets = {
   extraSwapsPerTurn: 0,
   extraKeys: 0,
-  sweepComboBonus: 0,
+  comboBonus: 0,
   matchBonus: 0,
   diagonalsUnlocked: false,
   extraSwipesPerFloor: 0,
@@ -112,9 +111,9 @@ export const BURGLAR_GADGET_POOL: BurglarGadget[] = [
     description: 'Slip another Wild Skeleton Key into the vault boxes',
   },
   {
-    id: 'color_scanner',
-    title: 'Gem Scanner',
-    description: 'Color Sweeps & Vault Combos pay +$25K base value',
+    id: 'safe_cracker',
+    title: 'Safe Cracker',
+    description: 'Vault Combos & Crown Jewel Capers pay +$30K base value',
   },
   {
     id: 'lockpick_kit',

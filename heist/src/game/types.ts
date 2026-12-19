@@ -1,11 +1,8 @@
-export type LootColor = 'R' | 'B' | 'G' | 'Y'; // Ruby, Sapphire, Emerald, Gold
-
 export type LootTier = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 export interface LootItem {
-  id: string; // e.g., "9B" or "KEY_1"
+  id: string; // e.g., "9_1" (4 copies of each treasure 1..9) or "KEY_1"
   tier: LootTier; // 1..9 (ignored when isWild is true)
-  color: LootColor; // R/B/G/Y (ignored when isWild is true)
   isWild?: boolean; // Skeleton Key Wild
   dealSeq: number;
 }
@@ -13,10 +10,8 @@ export interface LootItem {
 export type HaulRankId =
   | 'master_heist'
   | 'crown_jewel_caper'
-  | 'vault_cracker'
   | 'grand_larceny'
   | 'full_duffel'
-  | 'color_sweep'
   | 'vault_combo'
   | 'hat_trick'
   | 'twin_haul'
@@ -28,7 +23,7 @@ export interface EvaluatedHaul {
   label: string;
   shortLabel: string;
   baseValue: number; // in $K
-  tier: number; // 0..10
+  tier: number; // 0..8
   scoringIndices: number[];
   rankScore: number;
 }
@@ -68,7 +63,7 @@ export interface GameSettings {
 export type GadgetId =
   | 'velvet_gloves'
   | 'spare_key'
-  | 'color_scanner'
+  | 'safe_cracker'
   | 'lockpick_kit'
   | 'glass_cutter'
   | 'signal_jammer';
@@ -82,7 +77,7 @@ export interface BurglarGadget {
 export interface ActiveGadgets {
   extraSwapsPerTurn: number;
   extraKeys: number;
-  sweepComboBonus: number;
+  comboBonus: number;
   matchBonus: number;
   diagonalsUnlocked: boolean;
   extraSwipesPerFloor: number;
