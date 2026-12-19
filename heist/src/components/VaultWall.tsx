@@ -587,11 +587,42 @@ export const VaultWall: React.FC<VaultWallProps> = ({
         )}
       </div>
 
-      {/* 5×5 Safe Deposit / Display Case Wall */}
+      {/* 5×5 FUI Vault Matrix with Orbital HUD Reticle & Sensor Pips */}
       <div className={`board-frame ${isMegaShaking ? 'is-mega-shake' : ''}`}>
+        {/* Subtle Oblivion / TRON rotating orbital HUD reticle behind the matrix */}
+        <svg className="fui-orbital-bg" viewBox="0 0 400 400" aria-hidden="true">
+          <circle
+            cx="200"
+            cy="200"
+            r="186"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+            strokeDasharray="18 10 4 10"
+            opacity="0.22"
+          />
+          <circle
+            cx="200"
+            cy="200"
+            r="152"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="0.8"
+            strokeDasharray="3 9"
+            opacity="0.28"
+          />
+          <line x1="200" y1="2" x2="200" y2="24" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+          <line x1="200" y1="376" x2="200" y2="398" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+          <line x1="2" y1="200" x2="24" y2="200" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+          <line x1="376" y1="200" x2="398" y2="200" stroke="currentColor" strokeWidth="1.2" opacity="0.35" />
+        </svg>
+
         <div className="glint-cols" aria-hidden="true">
           {[0, 1, 2, 3, 4].map((c) => (
-            <span key={c} className={`glint-pip ${hotLines.hotCols.has(c) ? 'is-hot' : ''}`} />
+            <span key={c} className="glint-coord">
+              <span className={`glint-pip ${hotLines.hotCols.has(c) ? 'is-hot' : ''}`} />
+              <span className="coord-label">0{c + 1}</span>
+            </span>
           ))}
         </div>
 

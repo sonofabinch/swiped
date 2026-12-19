@@ -78,7 +78,7 @@ export const Hud: React.FC<HudProps> = ({
 
         <div className="score-cluster">
           <span className="location-pill">
-            {location.name.toUpperCase()} • FL {floor}
+            SEC-0{location.actNumber} // {location.name.toUpperCase()} • FL 0{floor}
           </span>
           <span className="score-value">{formatCash(haulTotal)}</span>
         </div>

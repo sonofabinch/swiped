@@ -25,7 +25,7 @@ const BURST_PARTICLES = Array.from({ length: 22 }, (_, i) => {
   const y = Math.round(Math.sin(angle) * dist - 20);
   const delay = (i % 5) * 0.035;
   const rot = (i % 2 === 0 ? 1 : -1) * (160 + (i % 4) * 60);
-  const glyph = i % 3 === 0 ? '★' : i % 3 === 1 ? '$' : '✦';
+  const glyph = i % 3 === 0 ? '◆' : i % 3 === 1 ? '+' : '◇';
   return { id: i, x, y, delay, rot, glyph };
 });
 
@@ -51,7 +51,12 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
       ].join(' ')}
       onClick={isMega ? onDismiss : undefined}
     >
-      {(isBig || isMega) && <div className="celebration-rays" aria-hidden="true" />}
+      {(isBig || isMega) && (
+        <>
+          <div className="celebration-rays" aria-hidden="true" />
+          <div className="celebration-shockwave" aria-hidden="true" />
+        </>
+      )}
 
       {particleCount > 0 && (
         <div className="particle-origin" aria-hidden="true">
@@ -77,12 +82,12 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
       <div className={`celebration-banner tier-${Math.min(celebration.tier, 7)}`}>
         {isMega && (
           <div className="celebration-kicker">
-            <Gem size={14} /> MEGA HEIST HAUL! <Gem size={14} />
+            <Gem size={14} /> // VAULT BREACH JACKPOT // <Gem size={14} />
           </div>
         )}
         {isBig && (
           <div className="celebration-kicker">
-            <Sparkles size={13} /> CLEAN SWIPE!
+            <Sparkles size={13} /> // CLEAN EXTRACTION //
           </div>
         )}
 

@@ -80,14 +80,17 @@ export function playTumblerTick(enabled: boolean): void {
   if (!enabled) return;
   const ctx = getCtx();
   if (!ctx) return;
-  playTone(ctx, 760, ctx.currentTime, 0.035, 0.045, 'sine');
+  // Crisp Oblivion glass-table sonar click
+  playTone(ctx, 1180, ctx.currentTime, 0.032, 0.04, 'sine');
 }
 
 export function playTilePickSound(enabled: boolean): void {
   if (!enabled) return;
   const ctx = getCtx();
   if (!ctx) return;
-  playTone(ctx, 560, ctx.currentTime, 0.055, 0.065, 'triangle');
+  const now = ctx.currentTime;
+  playTone(ctx, 740, now, 0.055, 0.06, 'sine');
+  playTone(ctx, 1110, now + 0.015, 0.05, 0.035, 'triangle');
 }
 
 export function playTileSwapSound(enabled: boolean): void {
@@ -95,9 +98,8 @@ export function playTileSwapSound(enabled: boolean): void {
   const ctx = getCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
-  playNoiseBurst(ctx, now, 0.055, 0.055, 2000);
-  playTone(ctx, 622.25, now + 0.01, 0.075, 0.08, 'triangle');
-  playTone(ctx, 830.61, now + 0.05, 0.095, 0.08, 'triangle');
+  playTone(ctx, 660, now, 0.07, 0.07, 'sine');
+  playTone(ctx, 990, now + 0.045, 0.095, 0.075, 'triangle');
 }
 
 export function playCatchClinkSound(stepIdx: number, enabled: boolean): void {
@@ -105,10 +107,11 @@ export function playCatchClinkSound(stepIdx: number, enabled: boolean): void {
   const ctx = getCtx();
   if (!ctx) return;
   const now = ctx.currentTime;
-  const scale = [587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+  // Shimmering TRON / glass harmonic ascending catch ping
+  const scale = [659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98];
   const freq = scale[Math.min(stepIdx, scale.length - 1)];
-  playNoiseBurst(ctx, now, 0.04, 0.045, 2400 + stepIdx * 240);
-  playTone(ctx, freq, now, 0.095, 0.08, 'sine');
+  playTone(ctx, freq, now, 0.11, 0.08, 'sine');
+  playTone(ctx, freq * 2, now + 0.01, 0.07, 0.03, 'triangle');
 }
 
 export function playHaulSound(tier: number, enabled: boolean): void {

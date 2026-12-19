@@ -36,7 +36,7 @@ export interface LootTileProps {
 }
 
 const COLOR_PIP: Record<LootColor, string> = {
-  R: '♦',
+  R: '◆',
   B: '●',
   G: '▲',
   Y: '★',
@@ -107,8 +107,9 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
           aria-label="Skeleton Key Wild"
         >
           <div className="wild-shine" aria-hidden="true" />
+          <div className="tile-fui-corners" aria-hidden="true" />
           <LootIcon isWild className="wild-key-svg" />
-          <div className="wild-banner">WILD</div>
+          <div className="wild-banner">KEY // WILD</div>
         </div>
       );
     }
@@ -133,7 +134,10 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
         style={style}
         aria-label={`${COLOR_NAMES[item.color]} ${meta.name} (${item.tier})`}
       >
-        {/* Top bar: Bold Number + Distinct Color Gem Shape */}
+        {/* Precision FUI corner reticles */}
+        <div className="tile-fui-corners" aria-hidden="true" />
+
+        {/* Top bar: Luminous Geometric Number + Channel Pip */}
         <div className="tile-top-row">
           <span className="tile-number">{item.tier}</span>
           <span className="tile-color-pip" aria-hidden="true">
@@ -141,7 +145,7 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
           </span>
         </div>
 
-        {/* Full-bleed crisp SVG treasure graphic */}
+        {/* Full-bleed holographic SVG schematic */}
         <div className="tile-icon-wrap">
           <LootIcon tier={item.tier} className="tile-svg-icon" />
         </div>
