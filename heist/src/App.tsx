@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { HaulCelebration } from './components/CelebrationOverlay';
 import { Hud } from './components/Hud';
+import { LootDefs } from './components/LootDefs';
 import { GadgetModal, GameOverModal, GuideModal, SettingsModal } from './components/Modals';
 import { LastHaulRecord, VaultWall } from './components/VaultWall';
 import {
@@ -463,6 +464,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-shell">
+      <LootDefs />
       {screen === 'menu' ? (
         <main className="menu-screen">
           <div className="menu-top-actions">

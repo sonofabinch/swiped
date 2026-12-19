@@ -42,12 +42,27 @@ const COLOR_PIP: Record<LootColor, string> = {
   Y: '★',
 };
 
-function getAnimClassesAndStyle(animPlan: TileAnimPlan | null): {
+function getAnimClassesAndStyle(
+  animPlan: TileAnimPlan | null,
+  dealSeq: number
+): {
   animClass: string;
-  style: React.CSSProperties | undefined;
+  style: React.CSSProperties;
 } {
+  // Deterministic, asynchronous optical-illusion micro-rotation phase per tile
+  // so no two neighboring treasures drift in sync!
+  const driftDur = (9.4 + ((dealSeq * 17) % 11) * 0.42).toFixed(2);
+  const driftDelay = (-(((dealSeq * 2.37) % 12.5))).toFixed(2);
+  const baseDriftVars: Record<string, string | number> = {
+    '--drift-dur': `${driftDur}s`,
+    '--drift-delay': `${driftDelay}s`,
+  };
+
   if (!animPlan || animPlan.mode === 'idle') {
-    return { animClass: 'is-dealt', style: undefined };
+    return {
+      animClass: 'is-dealt',
+      style: baseDriftVars as React.CSSProperties,
+    };
   }
 
   const modeClassMap: Record<Exclude<TileAnimMode, 'idle'>, string> = {
@@ -61,6 +76,7 @@ function getAnimClassesAndStyle(animPlan: TileAnimPlan | null): {
   return {
     animClass: modeClassMap[animPlan.mode],
     style: {
+      ...baseDriftVars,
       '--gather-x': `${animPlan.gatherX}px`,
       '--gather-y': `${animPlan.gatherY}px`,
       '--fan-x': `${animPlan.fanX}px`,
@@ -85,7 +101,8 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
     isSwapPicked,
     isJustSwapped,
   }) => {
-    const { animClass, style } = getAnimClassesAndStyle(animPlan);
+    const { animClass, style } = getAnimClassesAndStyle(animPlan, item.dealSeq);
+    const reverseDrift = item.dealSeq % 2 === 0;
 
     if (item.isWild) {
       return (
@@ -94,6 +111,7 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
           className={[
             'loot-tile',
             'is-wild',
+            reverseDrift ? 'is-drift-rev' : '',
             isSelected ? 'is-selected' : '',
             isScoringTile ? 'is-scoring' : '',
             animClass,
@@ -108,7 +126,12 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
         >
           <div className="wild-shine" aria-hidden="true" />
           <div className="tile-fui-corners" aria-hidden="true" />
-          <LootIcon isWild className="wild-key-svg" />
+          <div className="tile-3d-stage is-wild-stage">
+            <div className="tile-3d-shadow" aria-hidden="true" />
+            <div className="tile-3d-object">
+              <LootIcon isWild className="wild-key-svg" />
+            </div>
+          </div>
           <div className="wild-banner">KEY // WILD</div>
         </div>
       );
@@ -122,6 +145,7 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
         className={[
           'loot-tile',
           `loot-color-${item.color.toLowerCase()}`,
+          reverseDrift ? 'is-drift-rev' : '',
           isSelected ? 'is-selected' : '',
           isScoringTile ? 'is-scoring' : '',
           animClass,
@@ -145,9 +169,12 @@ export const LootTile: React.FC<LootTileProps> = React.memo(
           </span>
         </div>
 
-        {/* Full-bleed holographic SVG schematic */}
-        <div className="tile-icon-wrap">
-          <LootIcon tier={item.tier} className="tile-svg-icon" />
+        {/* 3D Floating Object Stage with Counter-Shifting Shadow & Micro-Rotation */}
+        <div className="tile-3d-stage">
+          <div className="tile-3d-shadow" aria-hidden="true" />
+          <div className="tile-3d-object">
+            <LootIcon tier={item.tier} color={item.color} className="tile-svg-icon" />
+          </div>
         </div>
       </div>
     );

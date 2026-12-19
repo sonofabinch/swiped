@@ -706,7 +706,7 @@ export const VaultWall: React.FC<VaultWallProps> = ({
                     }`}
                   >
                     {item.tier}
-                    <LootIcon tier={item.tier} className="lh-chip-svg" />
+                    <LootIcon tier={item.tier} color={item.color} className="lh-chip-svg" />
                   </span>
                 );
               })}

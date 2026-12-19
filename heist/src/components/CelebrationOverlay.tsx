@@ -118,7 +118,7 @@ export const CelebrationOverlay: React.FC<CelebrationOverlayProps> = ({
                   }`}
                 >
                   <span className="mini-loot-num">{item.tier}</span>
-                  <LootIcon tier={item.tier} className="mini-loot-svg" />
+                  <LootIcon tier={item.tier} color={item.color} className="mini-loot-svg" />
                 </span>
               );
             })}
