@@ -1,7 +1,7 @@
 import React from 'react';
 import { Gem, Sparkles } from 'lucide-react';
 import { LootItem } from '../game/types';
-import { LootIcon } from './LootIcon';
+import { LootIcon } from '../../../shared-art/LootIcon';
 
 export interface HaulCelebration {
   id: number;

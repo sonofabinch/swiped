@@ -1,0 +1,19 @@
+{
+  "name": "Swipe Sudoku",
+  "short_name": "Swipe Sudoku",
+  "description": "9×9 3D Treasure Vault Sudoku powered by the SWIPE heist universe.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#03060c",
+  "theme_color": "#040812",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

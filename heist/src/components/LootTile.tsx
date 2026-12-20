@@ -1,7 +1,7 @@
 import React from 'react';
 import { LOOT_META } from '../game/loot';
 import { LootItem } from '../game/types';
-import { LootIcon } from './LootIcon';
+import { LootIcon } from '../../../shared-art/LootIcon';
 
 export type TileAnimMode =
   | 'idle'

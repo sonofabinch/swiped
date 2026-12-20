@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { HaulCelebration } from './components/CelebrationOverlay';
 import { Hud } from './components/Hud';
-import { LootDefs } from './components/LootDefs';
+import { LootDefs } from '../../shared-art/LootDefs';
 import { GadgetAwardModal, GameOverModal, GuideModal, SettingsModal } from './components/Modals';
 import { LastHaulRecord, VaultWall } from './components/VaultWall';
 import {
@@ -560,8 +560,10 @@ export const App: React.FC = () => {
           <div className="menu-tip">
             <Sparkles size={15} />
             <span>
-              <strong>Easy to learn:</strong> Match identical treasures (pairs, triples, 4-of-a-kind)
-              or 5 in sequence—toggle numbers anytime in Settings!
+              <strong>Easy to learn:</strong> Match identical treasures or 5 in sequence—or{' '}
+              <a href="../sudoku/" style={{ color: 'var(--hud-accent)', fontWeight: 800 }}>
+                try SWIPE Sudoku →
+              </a>
             </span>
           </div>
         </main>

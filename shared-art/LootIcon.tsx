@@ -1,5 +1,5 @@
 import React from 'react';
-import { LootTier } from '../game/types';
+import { LootTier } from './types';
 
 interface LootIconProps {
   tier?: LootTier;

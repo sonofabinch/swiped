@@ -1,5 +1,5 @@
 import React from 'react';
-import { GadgetId } from '../game/types';
+import { GadgetId } from './types';
 
 interface GadgetIconProps {
   id: GadgetId;

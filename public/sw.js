@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-royale-v6';
+const CACHE_NAME = 'swipe-royale-v7';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -23,7 +23,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const reqUrl = new URL(event.request.url);
-  if (reqUrl.pathname.includes('/heist')) return;
+  if (reqUrl.pathname.includes('/heist') || reqUrl.pathname.includes('/sudoku')) return;
   event.respondWith(
     fetch(event.request)
       .then((response) => {

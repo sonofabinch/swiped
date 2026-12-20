@@ -1,4 +1,4 @@
-name: Deploy Swipe Royale & SWIPE to GitHub Pages
+name: Deploy Swipe Royale, SWIPE Heist & SWIPE Sudoku to GitHub Pages
 
 on:
   push:
@@ -40,10 +40,20 @@ jobs:
       - name: Build SWIPE Heist
         working-directory: ./heist
         run: npm run build
-      - name: Combine sites (Swipe Royale at / and SWIPE at /heist/)
+      - name: Install SWIPE Sudoku dependencies
+        working-directory: ./sudoku
+        run: npm ci
+      - name: Test SWIPE Sudoku
+        working-directory: ./sudoku
+        run: npm test
+      - name: Build SWIPE Sudoku
+        working-directory: ./sudoku
+        run: npm run build
+      - name: Combine sites (/, /heist/, /sudoku/)
         run: |
-          mkdir -p ./dist/heist
+          mkdir -p ./dist/heist ./dist/sudoku
           cp -r ./heist/dist/* ./dist/heist/
+          cp -r ./sudoku/dist/* ./dist/sudoku/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

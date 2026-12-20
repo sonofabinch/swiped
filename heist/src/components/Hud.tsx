@@ -13,7 +13,7 @@ import {
 import { RUN_CONFIG } from '../game/acts';
 import { formatCash, getStreakMultiplier } from '../game/loot';
 import { GadgetId, GameMode, HeistLocation, SecurityBoss } from '../game/types';
-import { GadgetIcon } from './GadgetIcon';
+import { GadgetIcon } from '../../../shared-art/GadgetIcon';
 
 interface HudProps {
   mode: GameMode;

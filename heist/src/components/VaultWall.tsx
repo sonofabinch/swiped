@@ -25,7 +25,7 @@ import {
   SecurityBoss,
 } from '../game/types';
 import { CelebrationOverlay, HaulCelebration } from './CelebrationOverlay';
-import { LootIcon } from './LootIcon';
+import { LootIcon } from '../../../shared-art/LootIcon';
 import { LootTile, TileAnimPlan } from './LootTile';
 
 export interface LastHaulRecord {

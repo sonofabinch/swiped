@@ -11,8 +11,8 @@ import {
   RunStats,
   SecurityBoss,
 } from '../game/types';
-import { GadgetIcon } from './GadgetIcon';
-import { LootIcon } from './LootIcon';
+import { GadgetIcon } from '../../../shared-art/GadgetIcon';
+import { LootIcon } from '../../../shared-art/LootIcon';
 
 const ALL_TIERS: LootTier[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 

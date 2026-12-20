@@ -1,0 +1,205 @@
+/* ==========================================================================
+   SHARED MN8 STUDIO / TRON: LEGACY / OBLIVION FUI THEME & 3D MOTION SYSTEM
+   Single Source of Truth shared by BOTH "SWIPE" (Heist) and "SWIPE SUDOKU".
+   Any color, lighting, backdrop, or 3D optical-illusion tilt tweak here
+   automatically updates BOTH games simultaneously!
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg-top: #0c1a2e;
+  --bg-mid: #060d18;
+  --bg-deep: #03060c;
+  --hud-accent: #00e5ff;
+  --hud-accent-soft: rgba(0, 229, 255, 0.22);
+  --hud-warm: #ffb703;
+  --surface: rgba(7, 16, 28, 0.82);
+  --surface-border: rgba(0, 229, 255, 0.3);
+  --grid-frame-bg: linear-gradient(180deg, rgba(6, 15, 28, 0.78), rgba(3, 7, 15, 0.92));
+  --grid-frame-border: rgba(0, 229, 255, 0.42);
+  --gold-bright: #fef08a;
+  --gold-mid: #ffb703;
+  --text-main: #f1f8ff;
+  --text-muted: #86a8c9;
+  --font-display: 'Avenir Next', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Menlo', 'Consolas', monospace;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ACT I / EASY — The Mansion (Oblivion Sky-Tower Ice Slate & Solar Amber) */
+body.theme-mansion {
+  --bg-top: #111c36;
+  --bg-mid: #080f1f;
+  --bg-deep: #040710;
+  --hud-accent: #38bdf8;
+  --hud-accent-soft: rgba(56, 189, 248, 0.2);
+  --surface: rgba(9, 17, 34, 0.84);
+  --surface-border: rgba(56, 189, 248, 0.34);
+  --grid-frame-border: rgba(56, 189, 248, 0.44);
+}
+
+/* ACT II / MEDIUM — Grand Museum (TRON: Legacy Electric Cyan & Matrix Emerald) */
+body.theme-museum {
+  --bg-top: #07222b;
+  --bg-mid: #04131a;
+  --bg-deep: #02090d;
+  --hud-accent: #00f0ff;
+  --hud-accent-soft: rgba(0, 240, 255, 0.22);
+  --surface: rgba(4, 20, 26, 0.84);
+  --surface-border: rgba(0, 240, 255, 0.36);
+  --grid-frame-border: rgba(16, 245, 160, 0.46);
+}
+
+/* ACT III / HARD — Royal Bank Vault (CLU Solar Gold & Carbon Obsidian) */
+body.theme-vault {
+  --bg-top: #1d160c;
+  --bg-mid: #0e0b08;
+  --bg-deep: #050404;
+  --hud-accent: #ffb703;
+  --hud-accent-soft: rgba(255, 183, 3, 0.2);
+  --surface: rgba(18, 14, 10, 0.86);
+  --surface-border: rgba(255, 183, 3, 0.38);
+  --grid-frame-border: rgba(255, 183, 3, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  min-height: -webkit-fill-available;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+}
+
+/* Edge-to-edge FUI technical blueprint grid backdrop */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -4px;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--bg-deep);
+  background-image:
+    radial-gradient(circle at 50% 10%, var(--hud-accent-soft) 0%, transparent 48%),
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    radial-gradient(circle at 50% 28%, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-deep) 100%);
+  background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
+  transition: background-color 0.4s ease;
+}
+
+#root {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.app-shell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Shared 3D Optical-Illusion Micro-Rotation & Shadow Parallax Keyframes */
+@keyframes optical3DRotate {
+  0% {
+    transform: translate3d(0px, -0.8px, 12px) rotateX(3.8deg) rotateY(-6.5deg) rotateZ(-1deg) scale(1);
+  }
+  25% {
+    transform: translate3d(0.6px, -1.8px, 16px) rotateX(-2.8deg) rotateY(-1.2deg) rotateZ(0.5deg) scale(1.022);
+  }
+  50% {
+    transform: translate3d(0px, -0.6px, 12px) rotateX(-3.8deg) rotateY(6.5deg) rotateZ(1.1deg) scale(1);
+  }
+  75% {
+    transform: translate3d(-0.6px, -1.6px, 16px) rotateX(2.6deg) rotateY(1.4deg) rotateZ(-0.5deg) scale(1.022);
+  }
+  100% {
+    transform: translate3d(0px, -0.8px, 12px) rotateX(3.8deg) rotateY(-6.5deg) rotateZ(-1deg) scale(1);
+  }
+}
+
+@keyframes opticalShadowShift {
+  0% {
+    transform: translateX(2.2px) scale(0.96);
+    opacity: 0.85;
+  }
+  25% {
+    transform: translateX(0.4px) scale(0.88);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateX(-2.2px) scale(0.96);
+    opacity: 0.85;
+  }
+  75% {
+    transform: translateX(-0.4px) scale(0.88);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateX(2.2px) scale(0.96);
+    opacity: 0.85;
+  }
+}
+
+@keyframes slowOrbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes slowSpinAward {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes awardPulseRing {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes awardPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
