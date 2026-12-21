@@ -475,13 +475,13 @@
   text-shadow: 0 1px 2px #000;
 }
 
-/* Pencil Notes 3×3 Mini Grid inside empty cells — intentionally large icons (~50% of cell) that overlap if all 9 are on */
+/* Pencil Notes 3×3 Mini Grid — absolute-positioned icons never distort grid tracks or clip bottom/edges */
 .s-notes-grid {
-  width: 72%;
-  height: 72%;
+  width: 56%;
+  height: 56%;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   place-items: center;
   overflow: visible;
 }
@@ -490,24 +490,28 @@
   position: relative;
   width: 100%;
   height: 100%;
-  display: grid;
-  place-items: center;
   overflow: visible;
 }
 
 .s-note-svg {
-  width: 205%;
-  height: 205%;
-  max-width: none;
-  max-height: none;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(17px, 4.9vw, 22px);
+  height: clamp(17px, 4.9vw, 22px);
   opacity: 1;
   pointer-events: none;
   filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.95));
 }
 
 .s-note-num {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 900;
   color: #c8f6ff;
   line-height: 1;

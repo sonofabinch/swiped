@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-sudoku-v2';
+const CACHE_NAME = 'swipe-sudoku-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
