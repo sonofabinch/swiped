@@ -475,35 +475,43 @@
   text-shadow: 0 1px 2px #000;
 }
 
-/* Pencil Notes 3×3 Mini Grid inside empty cells */
+/* Pencil Notes 3×3 Mini Grid inside empty cells — intentionally large icons (~50% of cell) that overlap if all 9 are on */
 .s-notes-grid {
-  width: 92%;
-  height: 92%;
+  width: 72%;
+  height: 72%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   grid-template-rows: repeat(3, 1fr);
   place-items: center;
+  overflow: visible;
 }
 
 .s-note-slot {
+  position: relative;
   width: 100%;
   height: 100%;
   display: grid;
   place-items: center;
+  overflow: visible;
 }
 
 .s-note-svg {
-  width: 92%;
-  height: 92%;
-  opacity: 0.9;
+  width: 205%;
+  height: 205%;
+  max-width: none;
+  max-height: none;
+  opacity: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.95));
 }
 
 .s-note-num {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 800;
-  color: #b8f7ff;
+  font-size: 10.5px;
+  font-weight: 900;
+  color: #c8f6ff;
   line-height: 1;
+  text-shadow: 0 1px 2px #000;
 }
 
 /* ==================== CONTROLS & 3D TREASURE DOCK ==================== */
