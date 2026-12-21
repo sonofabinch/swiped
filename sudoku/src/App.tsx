@@ -615,18 +615,38 @@ export const App: React.FC = () => {
                             )}
                           </div>
                         ) : cellNotes.length > 0 ? (
-                          <div className="s-notes-grid">
-                            {ALL_LOOT_TIERS.map((t) => (
-                              <span key={t} className="s-note-slot">
-                                {cellNotes.includes(t) ? (
-                                  settings.showNumbers ? (
-                                    <span className="s-note-num">{t}</span>
-                                  ) : (
-                                    <LootIcon tier={t} className="s-note-svg" />
-                                  )
-                                ) : null}
-                              </span>
-                            ))}
+                          <div
+                            className={`s-notes-grid${
+                              highlightedTier !== null && cellNotes.includes(highlightedTier)
+                                ? ' has-match'
+                                : ''
+                            }`}
+                          >
+                            {ALL_LOOT_TIERS.map((t) => {
+                              const isNoteMatch = highlightedTier === t;
+                              return (
+                                <span key={t} className="s-note-slot">
+                                  {cellNotes.includes(t) ? (
+                                    settings.showNumbers ? (
+                                      <span
+                                        className={`s-note-num${
+                                          isNoteMatch ? ' is-note-match' : ''
+                                        }`}
+                                      >
+                                        {t}
+                                      </span>
+                                    ) : (
+                                      <LootIcon
+                                        tier={t}
+                                        className={`s-note-svg${
+                                          isNoteMatch ? ' is-note-match' : ''
+                                        }`}
+                                      />
+                                    )
+                                  ) : null}
+                                </span>
+                              );
+                            })}
                           </div>
                         ) : null}
                       </button>
