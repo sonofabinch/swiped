@@ -215,6 +215,52 @@ export const LootDefs: React.FC = React.memo(() => (
         <stop offset="35%" stopColor="#ffffff" stopOpacity="0.6" />
         <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
       </radialGradient>
+
+      {/* SWIPE CHESS — ICE-SILVER (WHITE SIDE) */}
+      <linearGradient id="chess-ice-cyl" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stopColor="#5b7a96" />
+        <stop offset="18%" stopColor="#e6f7ff" />
+        <stop offset="34%" stopColor="#ffffff" />
+        <stop offset="56%" stopColor="#a7cce8" />
+        <stop offset="82%" stopColor="#2c445c" />
+        <stop offset="94%" stopColor="#77a7cc" />
+        <stop offset="100%" stopColor="#d6f5ff" />
+      </linearGradient>
+      <radialGradient id="chess-ice-sphere" cx="30%" cy="24%" r="74%" fx="26%" fy="20%">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="26%" stopColor="#dff5ff" />
+        <stop offset="60%" stopColor="#89bddb" />
+        <stop offset="88%" stopColor="#35526e" />
+        <stop offset="100%" stopColor="#baf2ff" />
+      </radialGradient>
+      <linearGradient id="chess-ice-hi" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#ffffff" />
+        <stop offset="48%" stopColor="#d4f1ff" />
+        <stop offset="100%" stopColor="#72a7c9" />
+      </linearGradient>
+
+      {/* SWIPE CHESS — CRIMSON-OBSIDIAN (BLACK SIDE) */}
+      <linearGradient id="chess-obs-cyl" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stopColor="#140910" />
+        <stop offset="20%" stopColor="#593244" />
+        <stop offset="33%" stopColor="#b07089" />
+        <stop offset="48%" stopColor="#26131e" />
+        <stop offset="78%" stopColor="#070308" />
+        <stop offset="92%" stopColor="#4a1026" />
+        <stop offset="100%" stopColor="#ff4d7d" />
+      </linearGradient>
+      <radialGradient id="chess-obs-sphere" cx="30%" cy="24%" r="74%" fx="26%" fy="20%">
+        <stop offset="0%" stopColor="#d69db2" />
+        <stop offset="22%" stopColor="#522638" />
+        <stop offset="56%" stopColor="#1c0d16" />
+        <stop offset="86%" stopColor="#080308" />
+        <stop offset="100%" stopColor="#e11d48" />
+      </radialGradient>
+      <linearGradient id="chess-obs-hi" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stopColor="#b87d95" />
+        <stop offset="42%" stopColor="#3d1b2b" />
+        <stop offset="100%" stopColor="#12070e" />
+      </linearGradient>
     </defs>
   </svg>
 ));

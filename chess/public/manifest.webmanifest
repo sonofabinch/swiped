@@ -1,0 +1,19 @@
+{
+  "name": "Swipe Chess",
+  "short_name": "Swipe Chess",
+  "description": "3D Ice-Silver vs. Crimson-Obsidian tactical chess with Vault Bot, Pass-and-Play, and Jackbox Two-Code multiplayer.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#03060c",
+  "theme_color": "#040812",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
