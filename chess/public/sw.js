@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-chess-v1';
+const CACHE_NAME = 'swipe-chess-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

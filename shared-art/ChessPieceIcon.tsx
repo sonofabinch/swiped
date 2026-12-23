@@ -10,9 +10,10 @@ interface ChessPieceIconProps {
 }
 
 /**
- * Physically-shaded 3D luxury chess pieces in two high-contrast MN8 Studio materials:
- * - White ('w'): Liquid Ice-Silver / Platinum with electric cyan crystal cores
- * - Black ('b'): Sculpted Volcanic Obsidian Chrome with glowing Burmese-Ruby crimson cores
+ * Physically-shaded 3D chess pieces with bold, unmistakable macro-silhouettes
+ * designed for instant at-a-glance readability on mobile & desktop:
+ * - White ('w'): Mirror Ice-Silver / Platinum with crisp deep-navy contour edges
+ * - Black ('b'): Luminous Sculpted Crimson-Obsidian Ruby with bold garnet-obsidian depth
  */
 export const ChessPieceIcon: React.FC<ChessPieceIconProps> = React.memo(
   ({ type, side, className }) => {
@@ -21,175 +22,319 @@ export const ChessPieceIcon: React.FC<ChessPieceIconProps> = React.memo(
     const sphere = isIce ? 'url(#chess-ice-sphere)' : 'url(#chess-obs-sphere)';
     const hi = isIce ? 'url(#chess-ice-hi)' : 'url(#chess-obs-hi)';
     const gem = isIce ? 'url(#mat-dia-mid)' : 'url(#mat-ruby-sphere)';
-    const rim = isIce ? '#ffffff' : '#ff6b93';
-    const rimSoft = isIce ? 'rgba(255,255,255,0.75)' : 'rgba(255,92,138,0.72)';
-    const accentGlow = isIce ? '#67f2ff' : '#ff3b6b';
+
+    // Strong outer contour keeps silhouettes razor-sharp on BOTH light & dark tiles
+    const outline = isIce ? '#0d223b' : '#26030d';
+    const innerRim = isIce ? '#ffffff' : '#ffb3c6';
+    const bandAccent = isIce ? '#0ea5e9' : '#ff6b8b';
 
     switch (type) {
       case 'k':
-        // 3D Sovereign King — tall fluted spire + glowing faceted cross finial
+        // KING — Tallest piece with unmistakable HUGE Sovereign Cross finial on top
         return (
           <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-            {/* Cross finial */}
-            <rect x="29.5" y="4" width="5" height="14" rx="1.5" fill={cyl} stroke={rim} strokeWidth="0.7" />
-            <rect x="24.5" y="8" width="15" height="4.8" rx="1.5" fill={hi} stroke={rim} strokeWidth="0.7" />
-            <circle cx="32" cy="10.4" r="2.2" fill={gem} stroke="#fff" strokeWidth="0.5" />
-            {/* Crown collar & arched sovereign head */}
+            {/* Oversized bold sovereign cross */}
             <path
-              d="M17 24 C17 17 47 17 47 24 L43 34 H21 Z"
-              fill={cyl}
-              stroke={rimSoft}
-              strokeWidth="0.85"
+              d="M28.5 3 H35.5 V8 H42 V14.5 H35.5 V20 H28.5 V14.5 H22 V8 H28.5 Z"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.9"
               strokeLinejoin="round"
             />
-            {/* Glowing energy band */}
-            <ellipse cx="32" cy="34" rx="12" ry="3" fill={hi} stroke={accentGlow} strokeWidth="1" />
-            {/* Tapered lathed torso */}
-            <path d="M22 35 L18 50 H46 L42 35 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.7" />
-            {/* Central jewel crest */}
-            <polygon points="32,20 36,26 32,32 28,26" fill={gem} stroke="#ffffff" strokeWidth="0.7" />
-            {/* Heavy stepped 3D pedestal base */}
-            <path d="M13 55 C13 49 51 49 51 55 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.8" />
-            <ellipse cx="32" cy="55.5" rx="19" ry="4" fill={hi} stroke={accentGlow} strokeWidth="0.9" />
-            <circle cx="24" cy="21" r="4" fill="url(#pbr-sparkle)" />
+            <circle cx="32" cy="11.2" r="2.2" fill={gem} stroke={innerRim} strokeWidth="0.7" />
+
+            {/* Broad imperial crown head */}
+            <path
+              d="M15 26 C15 19 49 19 49 26 L44 37 H20 Z"
+              fill={cyl}
+              stroke={outline}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Sculpted waist collar */}
+            <ellipse
+              cx="32"
+              cy="37"
+              rx="13.5"
+              ry="3.2"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.6"
+            />
+            {/* Sturdy tapered column */}
+            <path
+              d="M21 39 L16 52 H48 L43 39 Z"
+              fill={cyl}
+              stroke={outline}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Heavy stepped 3D base */}
+            <rect
+              x="11"
+              y="51"
+              width="42"
+              height="8"
+              rx="4"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.9"
+            />
+            {/* Subtle specular highlights */}
+            <line x1="16" y1="53.5" x2="36" y2="53.5" stroke={innerRim} strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
+            <circle cx="24" cy="24" r="3.6" fill="url(#pbr-sparkle)" />
           </svg>
         );
 
       case 'q':
-        // 3D Imperial Queen — 5-peak coronet with glowing orb finials & hourglass spire
+        // QUEEN — Dramatic wide 5-point starburst tiara with 5 prominent glossy orb tips
         return (
           <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-            {/* 5-peak sculpted coronet */}
+            {/* Wide 5-peak fanned coronet */}
             <path
-              d="M12 20 L21 31 L24 14 L32 29 L40 14 L43 31 L52 20 L46 36 H18 Z"
+              d="M8 19 L19 33 L21 13 L32 30 L43 13 L45 33 L56 19 L47 40 H17 Z"
               fill={cyl}
-              stroke={rimSoft}
-              strokeWidth="0.85"
+              stroke={outline}
+              strokeWidth="1.9"
               strokeLinejoin="round"
             />
-            {/* Peak orb finials */}
-            <circle cx="12" cy="18.5" r="2.8" fill={sphere} stroke={rim} strokeWidth="0.6" />
-            <circle cx="24" cy="12.5" r="3" fill={sphere} stroke={rim} strokeWidth="0.6" />
-            <circle cx="32" cy="10.5" r="3.6" fill={gem} stroke="#fff" strokeWidth="0.7" />
-            <circle cx="40" cy="12.5" r="3" fill={sphere} stroke={rim} strokeWidth="0.6" />
-            <circle cx="52" cy="18.5" r="2.8" fill={sphere} stroke={rim} strokeWidth="0.6" />
-            {/* Waist ring */}
-            <ellipse cx="32" cy="36.5" rx="14" ry="3.2" fill={hi} stroke={accentGlow} strokeWidth="1" />
-            {/* Sculpted body */}
-            <path d="M21 38 L17 50 H47 L43 38 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.7" />
-            <polygon points="32,39 35.5,44 32,48.5 28.5,44" fill={gem} stroke="#ffffff" strokeWidth="0.6" />
-            {/* Pedestal base */}
-            <path d="M13 55 C13 49 51 49 51 55 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.8" />
-            <ellipse cx="32" cy="55.5" rx="19" ry="4" fill={hi} stroke={accentGlow} strokeWidth="0.9" />
-            <circle cx="31" cy="10" r="4" fill="url(#pbr-sparkle)" />
+            {/* 5 prominent spherical crown orbs */}
+            <circle cx="8" cy="16.5" r="3.8" fill={sphere} stroke={outline} strokeWidth="1.6" />
+            <circle cx="21" cy="11" r="3.8" fill={sphere} stroke={outline} strokeWidth="1.6" />
+            <circle cx="32" cy="9" r="4.4" fill={gem} stroke={outline} strokeWidth="1.6" />
+            <circle cx="43" cy="11" r="3.8" fill={sphere} stroke={outline} strokeWidth="1.6" />
+            <circle cx="56" cy="16.5" r="3.8" fill={sphere} stroke={outline} strokeWidth="1.6" />
+
+            {/* Pinched waist ring */}
+            <ellipse
+              cx="32"
+              cy="40"
+              rx="15"
+              ry="3.4"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.6"
+            />
+            {/* Flared lower dress */}
+            <path
+              d="M19 42 L15 52 H49 L45 42 Z"
+              fill={cyl}
+              stroke={outline}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Heavy pedestal */}
+            <rect
+              x="11"
+              y="51"
+              width="42"
+              height="8"
+              rx="4"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.9"
+            />
+            <line x1="16" y1="53.5" x2="36" y2="53.5" stroke={innerRim} strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
+            <circle cx="31" cy="8.2" r="3.2" fill="url(#pbr-sparkle)" />
           </svg>
         );
 
       case 'r':
-        // 3D Fortress Rook — heavy cylindrical tower with beveled battlements & core slit
+        // ROOK — Flat-topped boxy fortress castle with 3 BIG square battlements
         return (
           <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-            {/* Battlement crown */}
+            {/* Chunky 3-merlon battlement head */}
             <path
-              d="M15 11 H23 V18 H28 V11 H36 V18 H41 V11 H49 V26 H15 Z"
+              d="M12 10 H22 V19 H27 V10 H37 V19 H42 V10 H52 V27 H12 Z"
               fill={cyl}
-              stroke={rimSoft}
-              strokeWidth="0.85"
+              stroke={outline}
+              strokeWidth="1.9"
               strokeLinejoin="round"
             />
-            {/* Beveled ledge */}
-            <rect x="14" y="24" width="36" height="4.5" rx="1.8" fill={hi} stroke={accentGlow} strokeWidth="0.85" />
-            {/* Heavy cylindrical tower shaft */}
-            <path d="M19 28.5 L17 50 H47 L45 28.5 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.75" />
-            {/* Glowing vertical arrow slit */}
-            <rect x="29.5" y="33" width="5" height="12" rx="2.5" fill={gem} stroke="#fff" strokeWidth="0.6" />
-            {/* Heavy fortress pedestal */}
-            <path d="M13 55 C13 49 51 49 51 55 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.8" />
-            <ellipse cx="32" cy="55.5" rx="19" ry="4" fill={hi} stroke={accentGlow} strokeWidth="0.9" />
-            <circle cx="19" cy="14" r="3.5" fill="url(#pbr-sparkle)" />
+            {/* Bold stone ledge */}
+            <rect
+              x="11"
+              y="24"
+              width="42"
+              height="6"
+              rx="2"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.8"
+            />
+            {/* Wide sturdy straight castle tower */}
+            <path
+              d="M17 30 L15 52 H49 L47 30 Z"
+              fill={cyl}
+              stroke={outline}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Subtle glowing slit */}
+            <rect
+              x="29.5"
+              y="35"
+              width="5"
+              height="11"
+              rx="2.5"
+              fill={bandAccent}
+              stroke={outline}
+              strokeWidth="1.2"
+            />
+            {/* Heavy flat fortress base */}
+            <rect
+              x="10"
+              y="51"
+              width="44"
+              height="8"
+              rx="3"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.9"
+            />
+            <line x1="15" y1="26.5" x2="35" y2="26.5" stroke={innerRim} strokeWidth="1.2" strokeLinecap="round" opacity="0.8" />
           </svg>
         );
 
       case 'b':
-        // 3D Mitered Bishop — sculpted dome with diagonal cleft & glowing crystal core
+        // BISHOP — Sleek pointed teardrop miter with top orb & BIG deep diagonal notch
         return (
           <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-            {/* Top orb finial */}
-            <circle cx="32" cy="9.5" r="4" fill={gem} stroke="#ffffff" strokeWidth="0.8" />
-            {/* Sculpted mitered dome */}
+            {/* Top spherical finial */}
+            <circle cx="32" cy="8.5" r="4.5" fill={sphere} stroke={outline} strokeWidth="1.7" />
+            {/* Pointed teardrop miter dome with bold carved diagonal notch */}
             <path
-              d="M32 13 C44 18 46 31 41 37 H23 C18 31 20 18 32 13 Z"
+              d="M32 13 C20 19 17 33 21 40 H43 C47 34 46 25 43 20 L35 28 L31 24 L39 16 C37 14.5 34.5 13.5 32 13 Z"
               fill={sphere}
-              stroke={rimSoft}
-              strokeWidth="0.85"
+              stroke={outline}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
             />
-            {/* Precision diagonal miter cleft */}
-            <path
-              d="M35 19 L43 27"
-              stroke={isIce ? '#0f172a' : '#ff4d7d'}
-              strokeWidth="3.2"
-              strokeLinecap="round"
+            {/* Sculpted collar */}
+            <ellipse
+              cx="32"
+              cy="40.5"
+              rx="13"
+              ry="3.4"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.7"
             />
-            <path d="M35 19 L42 26" stroke={accentGlow} strokeWidth="1.2" strokeLinecap="round" />
-            {/* Center cross emblem */}
-            <circle cx="31" cy="27" r="3" fill={gem} stroke="#fff" strokeWidth="0.6" />
-            {/* Collar ring */}
-            <ellipse cx="32" cy="38" rx="11.5" ry="3" fill={hi} stroke={accentGlow} strokeWidth="0.95" />
             {/* Tapered shaft */}
-            <path d="M23 40 L18 51 H46 L41 40 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.7" />
-            {/* Base */}
-            <path d="M14 55.5 C14 50 50 50 50 55.5 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.8" />
-            <ellipse cx="32" cy="56" rx="18" ry="3.8" fill={hi} stroke={accentGlow} strokeWidth="0.9" />
-            <circle cx="27" cy="20" r="4" fill="url(#pbr-sparkle)" />
+            <path
+              d="M23 42.5 L17 52 H47 L41 42.5 Z"
+              fill={cyl}
+              stroke={outline}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Pedestal base */}
+            <rect
+              x="12"
+              y="51"
+              width="40"
+              height="8"
+              rx="4"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.9"
+            />
+            <circle cx="26" cy="22" r="3.6" fill="url(#pbr-sparkle)" />
           </svg>
         );
 
       case 'n':
-        // 3D Armored Knight — angular sculpted steed head with glowing visor eye & mane ridges
+        // KNIGHT — Bold unmistakable classic 3D armored horse head profile
         return (
           <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-            {/* Back armored mane plate */}
+            {/* Sculpted horse head, pointed ear, projecting muzzle & arched mane */}
             <path
-              d="M33 10 C46 13 51 27 47 48 H22 C24 39 29 36 31 32 L17 34 L12 28 L23 16 L24 9 Z"
+              d="M25 7 L31 12 C42 12 52 21 52 37 C52 43 49 48 47 52 H17 C17 44 23 39 27 33 L16 36 C12 37 8 34 8 30 C8 27 10 24 13 22 L22 14 L22 7 Z"
               fill={cyl}
-              stroke={rimSoft}
-              strokeWidth="0.9"
+              stroke={outline}
+              strokeWidth="1.9"
               strokeLinejoin="round"
             />
-            {/* Sculpted bright cheek/jaw facet */}
+            {/* Bright sculpted front cheek & muzzle plane for strong 3D form */}
             <path
-              d="M24 10 L32 14 L34 25 L16 32 L12 28 L23 16 Z"
+              d="M24 11 L32 15 L31 28 L14 34 C11 34 9.5 32 9.5 29.5 C9.5 27.5 11 25 14 23 L23 15 Z"
               fill={hi}
-              opacity="0.85"
+              opacity="0.88"
             />
-            {/* Armored mane energy ribs */}
-            <path d="M37 15 L44 21 M39 23 L46 29 M38 32 L45 38" stroke={accentGlow} strokeWidth="1.8" strokeLinecap="round" opacity="0.85" />
-            {/* Glowing cyber-steed eye */}
-            <polygon points="22,20 26.5,21.5 23,24.5" fill={gem} stroke="#ffffff" strokeWidth="0.7" />
-            {/* Flared pedestal */}
-            <path d="M14 55 C14 48.5 50 48.5 50 55 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.8" />
-            <ellipse cx="32" cy="55.5" rx="18.5" ry="3.8" fill={hi} stroke={accentGlow} strokeWidth="0.9" />
-            <circle cx="25" cy="14" r="4" fill="url(#pbr-sparkle)" />
+            {/* Mane ridge highlight curves */}
+            <path
+              d="M38 16 C44 19 47 26 47 34"
+              fill="none"
+              stroke={innerRim}
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              opacity="0.72"
+            />
+            {/* Clear eye & nostril accents */}
+            <circle cx="22" cy="21" r="2.4" fill={outline} />
+            <circle cx="21.4" cy="20.4" r="0.9" fill={innerRim} />
+            <circle cx="12.5" cy="29.5" r="1.3" fill={outline} />
+
+            {/* Heavy pedestal base */}
+            <rect
+              x="11"
+              y="51"
+              width="42"
+              height="8"
+              rx="4"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.9"
+            />
+            <line x1="16" y1="53.5" x2="36" y2="53.5" stroke={innerRim} strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
           </svg>
         );
 
       case 'p':
       default:
-        // 3D Sculpted Pawn — glossy orb crown, energy collar, and heavy flared pedestal
+        // PAWN — Noticeably shorter & simpler: big glossy round sphere head + clean conical base
         return (
           <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
-            {/* Spherical orb head */}
-            <circle cx="32" cy="21" r="10.5" fill={sphere} stroke={rimSoft} strokeWidth="0.9" />
-            <circle cx="28" cy="17" r="4" fill="url(#pbr-sparkle)" />
-            {/* Glowing collar ring */}
-            <ellipse cx="32" cy="32.5" rx="10" ry="3" fill={hi} stroke={accentGlow} strokeWidth="1" />
-            {/* Tapered body */}
-            <path d="M25 34.5 L19 50 H45 L39 34.5 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.75" />
-            {/* Subtle jewel dot */}
-            <circle cx="32" cy="42" r="2.4" fill={gem} stroke="#fff" strokeWidth="0.55" />
-            {/* Pedestal base */}
-            <path d="M15 55 C15 49.5 49 49.5 49 55 Z" fill={cyl} stroke={rimSoft} strokeWidth="0.8" />
-            <ellipse cx="32" cy="55.5" rx="17" ry="3.6" fill={hi} stroke={accentGlow} strokeWidth="0.9" />
+            {/* Big clean glossy orb head */}
+            <circle
+              cx="32"
+              cy="24"
+              r="11.5"
+              fill={sphere}
+              stroke={outline}
+              strokeWidth="1.9"
+            />
+            <circle cx="27.5" cy="19.5" r="4" fill="url(#pbr-sparkle)" />
+            {/* Collar ring */}
+            <ellipse
+              cx="32"
+              cy="36"
+              rx="10.5"
+              ry="3"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.7"
+            />
+            {/* Simple sturdy cone body */}
+            <path
+              d="M24 38 L17 52 H47 L40 38 Z"
+              fill={cyl}
+              stroke={outline}
+              strokeWidth="1.9"
+              strokeLinejoin="round"
+            />
+            {/* Compact pedestal base */}
+            <rect
+              x="13"
+              y="51"
+              width="38"
+              height="8"
+              rx="4"
+              fill={hi}
+              stroke={outline}
+              strokeWidth="1.9"
+            />
+            <line x1="18" y1="53.5" x2="35" y2="53.5" stroke={innerRim} strokeWidth="1.4" strokeLinecap="round" opacity="0.8" />
           </svg>
         );
     }
