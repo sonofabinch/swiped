@@ -1,8 +1,10 @@
 /* ==========================================================================
-   SHARED MN8 STUDIO / TRON: LEGACY / OBLIVION FUI THEME & 3D MOTION SYSTEM
-   Single Source of Truth shared by BOTH "SWIPE" (Heist) and "SWIPE SUDOKU".
-   Any color, lighting, backdrop, or 3D optical-illusion tilt tweak here
-   automatically updates BOTH games simultaneously!
+   SHARED MN8 STUDIO FUI + ARCHITECTURAL VENUE THEME & 3D MOTION SYSTEM
+   Single Source of Truth shared across SWIPE Heist, SWIPE Sudoku & SWIPE Chess:
+     - Mansion (Easy / Act I)   -> Luxurious Royal Carpet & Antique Gold
+     - Museum  (Medium / Act II)-> Polished Gallery Marble & Skylight Cyan
+     - Vault   (Hard / Act III) -> Brushed Riveted Steel & Vault Gold
+   Any adjustment here updates ALL THREE games simultaneously!
    ========================================================================== */
 
 :root {
@@ -26,40 +28,52 @@
   --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
 }
 
-/* ACT I / EASY — The Mansion (Oblivion Sky-Tower Ice Slate & Solar Amber) */
+/* ==========================================================================
+   ACT I / EASY — THE MANSION (Luxurious Royal Burgundy Carpet & Antique Gold)
+   ========================================================================== */
 body.theme-mansion {
-  --bg-top: #111c36;
-  --bg-mid: #080f1f;
-  --bg-deep: #040710;
-  --hud-accent: #38bdf8;
-  --hud-accent-soft: rgba(56, 189, 248, 0.2);
-  --surface: rgba(9, 17, 34, 0.84);
-  --surface-border: rgba(56, 189, 248, 0.34);
-  --grid-frame-border: rgba(56, 189, 248, 0.44);
+  --bg-top: #52142b;
+  --bg-mid: #2f0a18;
+  --bg-deep: #16040b;
+  --hud-accent: #f5c451;
+  --hud-accent-soft: rgba(245, 196, 81, 0.24);
+  --surface: rgba(42, 10, 22, 0.84);
+  --surface-border: rgba(245, 196, 81, 0.38);
+  --grid-frame-bg: linear-gradient(180deg, rgba(50, 12, 26, 0.86), rgba(24, 5, 13, 0.94));
+  --grid-frame-border: rgba(245, 196, 81, 0.52);
+  --text-muted: #d6a9b6;
 }
 
-/* ACT II / MEDIUM — Grand Museum (TRON: Legacy Electric Cyan & Matrix Emerald) */
+/* ==========================================================================
+   ACT II / MEDIUM — GRAND MUSEUM (Polished Carrara-Slate Gallery Marble)
+   ========================================================================== */
 body.theme-museum {
-  --bg-top: #07222b;
-  --bg-mid: #04131a;
-  --bg-deep: #02090d;
-  --hud-accent: #00f0ff;
-  --hud-accent-soft: rgba(0, 240, 255, 0.22);
-  --surface: rgba(4, 20, 26, 0.84);
-  --surface-border: rgba(0, 240, 255, 0.36);
-  --grid-frame-border: rgba(16, 245, 160, 0.46);
+  --bg-top: #37485c;
+  --bg-mid: #212c3a;
+  --bg-deep: #111721;
+  --hud-accent: #4be8ff;
+  --hud-accent-soft: rgba(75, 232, 255, 0.22);
+  --surface: rgba(18, 28, 40, 0.84);
+  --surface-border: rgba(186, 228, 255, 0.36);
+  --grid-frame-bg: linear-gradient(180deg, rgba(24, 36, 50, 0.84), rgba(12, 19, 28, 0.92));
+  --grid-frame-border: rgba(140, 224, 255, 0.5);
+  --text-muted: #a6c0d8;
 }
 
-/* ACT III / HARD — Royal Bank Vault (CLU Solar Gold & Carbon Obsidian) */
+/* ==========================================================================
+   ACT III / HARD — ROYAL BANK VAULT (Heavy Brushed Riveted Steel & Gold)
+   ========================================================================== */
 body.theme-vault {
-  --bg-top: #1d160c;
-  --bg-mid: #0e0b08;
-  --bg-deep: #050404;
+  --bg-top: #3c434f;
+  --bg-mid: #252a33;
+  --bg-deep: #13161c;
   --hud-accent: #ffb703;
-  --hud-accent-soft: rgba(255, 183, 3, 0.2);
-  --surface: rgba(18, 14, 10, 0.86);
-  --surface-border: rgba(255, 183, 3, 0.38);
-  --grid-frame-border: rgba(255, 183, 3, 0.5);
+  --hud-accent-soft: rgba(255, 183, 3, 0.22);
+  --surface: rgba(24, 29, 36, 0.88);
+  --surface-border: rgba(186, 198, 214, 0.36);
+  --grid-frame-bg: linear-gradient(180deg, rgba(36, 42, 52, 0.9), rgba(17, 21, 27, 0.95));
+  --grid-frame-border: rgba(255, 183, 3, 0.54);
+  --text-muted: #aeb8c6;
 }
 
 * {
@@ -84,7 +98,7 @@ body {
   font-family: var(--font-ui);
 }
 
-/* Edge-to-edge FUI technical blueprint grid backdrop */
+/* Default FUI technical backdrop */
 body::before {
   content: '';
   position: fixed;
@@ -99,6 +113,62 @@ body::before {
     radial-gradient(circle at 50% 28%, var(--bg-top) 0%, var(--bg-mid) 56%, var(--bg-deep) 100%);
   background-size: 100% 100%, 28px 28px, 28px 28px, 100% 100%;
   transition: background-color 0.4s ease;
+}
+
+/* MANSION — Woven Royal Damask Carpet Texture & Chandelier Glow */
+body.theme-mansion::before {
+  background-color: #16040b;
+  background-image:
+    radial-gradient(ellipse at 50% 14%, rgba(255, 206, 102, 0.22) 0%, transparent 52%),
+    radial-gradient(circle at 50% 50%, transparent 35%, rgba(12, 2, 6, 0.72) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f5c451' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M32 2 L62 32 L32 62 L2 32 Z'/%3E%3Cpath d='M32 10 L54 32 L32 54 L10 32 Z' stroke-opacity='0.11'/%3E%3Cpath d='M32 20 C37 26 37 26 44 32 C37 38 37 38 32 44 C27 38 27 38 20 32 C27 26 27 26 32 20 Z' fill='%23f5c451' fill-opacity='0.06'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23f5c451' fill-opacity='0.14'/%3E%3Cpath d='M0 0 L10 10 M64 0 L54 10 M0 64 L10 54 M64 64 L54 54' stroke-opacity='0.12'/%3E%3C/g%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 220, 180, 0.025) 0px,
+      rgba(255, 220, 180, 0.025) 2px,
+      rgba(0, 0, 0, 0.06) 2px,
+      rgba(0, 0, 0, 0.06) 4px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 220, 180, 0.02) 0px,
+      rgba(255, 220, 180, 0.02) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    radial-gradient(circle at 50% 28%, #631834 0%, #360b1c 54%, #16040b 100%);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 12px 12px, 12px 12px, 100% 100%;
+}
+
+/* MUSEUM — Polished Veined Gallery Marble Slabs & Skylight Wash */
+body.theme-museum::before {
+  background-color: #111721;
+  background-image:
+    radial-gradient(ellipse at 50% 8%, rgba(190, 238, 255, 0.22) 0%, transparent 54%),
+    linear-gradient(128deg, rgba(255, 255, 255, 0.08) 0%, transparent 32%, rgba(255, 255, 255, 0.05) 56%, transparent 78%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M-10 38 C42 22 76 74 128 58 C178 42 210 92 272 74' stroke='%23e8f4ff' stroke-opacity='0.14' stroke-width='2.6'/%3E%3Cpath d='M-10 42 C46 30 82 78 134 62 C182 48 214 96 272 80' stroke='%23ffffff' stroke-opacity='0.09' stroke-width='1'/%3E%3Cpath d='M-10 148 C34 176 86 124 144 156 C194 184 224 134 272 150' stroke='%23d9ecff' stroke-opacity='0.13' stroke-width='2.2'/%3E%3Cpath d='M48 -10 C72 52 30 104 78 164 C112 208 82 238 106 270' stroke='%23b8dcff' stroke-opacity='0.1' stroke-width='1.5'/%3E%3Cpath d='M188 -10 C166 44 218 98 176 154 C146 196 192 232 168 270' stroke='%23ffffff' stroke-opacity='0.11' stroke-width='1.4'/%3E%3Cpath d='M12 222 C66 202 112 240 166 214 C208 194 238 226 272 216' stroke='%23bae6fd' stroke-opacity='0.11' stroke-width='1.8'/%3E%3Crect x='0.5' y='0.5' width='129' height='129' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1'/%3E%3Crect x='130.5' y='130.5' width='129' height='129' stroke='%23ffffff' stroke-opacity='0.06' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(circle at 50% 30%, #44586e 0%, #243140 56%, #111721 100%);
+  background-size: 100% 100%, 100% 100%, 260px 260px, 100% 100%;
+}
+
+/* VAULT — Heavy Brushed Stainless Steel Plates & Corner Rivets */
+body.theme-vault::before {
+  background-color: #13161c;
+  background-image:
+    radial-gradient(ellipse at 50% 10%, rgba(255, 196, 60, 0.16) 0%, transparent 48%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.09) 0%, transparent 26%, rgba(255, 255, 255, 0.06) 48%, rgba(0, 0, 0, 0.25) 68%, rgba(255, 255, 255, 0.07) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none'%3E%3Crect x='1' y='1' width='118' height='118' stroke='%23090b0f' stroke-opacity='0.55' stroke-width='2'/%3E%3Crect x='2.5' y='2.5' width='115' height='115' stroke='%23e2e8f0' stroke-opacity='0.14' stroke-width='1'/%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%230d1015' fill-opacity='0.65' stroke='%23cbd5e1' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='108' cy='12' r='3.2' fill='%230d1015' fill-opacity='0.65' stroke='%23cbd5e1' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='12' cy='108' r='3.2' fill='%230d1015' fill-opacity='0.65' stroke='%23cbd5e1' stroke-opacity='0.28' stroke-width='1'/%3E%3Ccircle cx='108' cy='108' r='3.2' fill='%230d1015' fill-opacity='0.65' stroke='%23cbd5e1' stroke-opacity='0.28' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E"),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      rgba(0, 0, 0, 0.08) 1px,
+      rgba(0, 0, 0, 0.08) 2px,
+      transparent 2px,
+      transparent 4px
+    ),
+    radial-gradient(circle at 50% 28%, #474f5c 0%, #272c36 56%, #13161c 100%);
+  background-size: 100% 100%, 100% 100%, 120px 120px, 100% 8px, 100% 100%;
 }
 
 #root {

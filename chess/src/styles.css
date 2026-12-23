@@ -613,15 +613,43 @@
   transition: background-color 0.15s ease;
 }
 
-/* Lightened high-contrast frosted-slate glass tiles so BOTH Ice-Silver AND Crimson-Obsidian pop */
+/* Lightened high-contrast tiles harmonized with each venue (Mansion / Museum / Vault) */
 .c-sq.light {
-  background: linear-gradient(155deg, #d6e5f3, #b5cbe0);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  background: linear-gradient(155deg, #d8e6f4, #b6cce0);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48);
 }
 
 .c-sq.dark {
   background: linear-gradient(155deg, #567396, #3d5778);
   box-shadow: inset 0 1px 0 rgba(186, 224, 255, 0.14);
+}
+
+/* Mansion (Luxurious Carpet venue): warm champagne-ivory & royal plum-slate squares */
+body.theme-mansion .c-sq.light {
+  background: linear-gradient(155deg, #ece3d5, #cfc1ad);
+}
+body.theme-mansion .c-sq.dark {
+  background: linear-gradient(155deg, #5c4f73, #423757);
+}
+
+/* Museum (Polished Marble venue): crisp Carrara white marble & gallery slate-blue squares */
+body.theme-museum .c-sq.light {
+  background: linear-gradient(155deg, #e2ecf6, #c0d3e5);
+}
+body.theme-museum .c-sq.dark {
+  background: linear-gradient(155deg, #567396, #3d5778);
+}
+
+/* Vault (Brushed Steel venue): brushed titanium-silver & machined gunmetal steel squares */
+body.theme-vault .c-sq.light {
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0px, rgba(255, 255, 255, 0.14) 1px, transparent 1px, transparent 3px),
+    linear-gradient(155deg, #d7dfe8, #b3bfcc);
+}
+body.theme-vault .c-sq.dark {
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 1px, transparent 1px, transparent 3px),
+    linear-gradient(155deg, #54606f, #3b4450);
 }
 
 .c-sq.last-move::before {
