@@ -1,5 +1,6 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Coins, Crown, HelpCircle, Settings, Shield, Sparkles, Trophy } from 'lucide-react';
+import { LootDefs } from '../shared-art/LootDefs';
 import { Board, LastHandRecord } from './components/Board';
 import { HandCelebration } from './components/CelebrationOverlay';
 import { Hud } from './components/Hud';
@@ -15,7 +16,8 @@ import {
   ANTE_CONFIG,
   DEFAULT_PERKS,
   getBossRuleForRound,
-  pickPerkChoices,
+  getVenueForRound,
+  pickRandomPerk,
   STAKES_CONFIG,
 } from './game/modes';
 import { calculateSwipeReward, findBestLineOnBoard } from './game/poker';
@@ -41,6 +43,7 @@ import {
   GridCoord,
   HighScoreRecord,
   LineSelection,
+  PerkId,
   RunStats,
   TavernPerk,
 } from './game/types';
@@ -66,10 +69,12 @@ export const App: React.FC = () => {
   const [swipesRemaining, setSwipesRemaining] = useState(STAKES_CONFIG.baseSwipesPerRound);
   const [swapsLeft, setSwapsLeft] = useState(1);
   const [perks, setPerks] = useState<ActivePerks>({ ...DEFAULT_PERKS });
-  const [perkDraft, setPerkDraft] = useState<{
+  const [earnedPerkIds, setEarnedPerkIds] = useState<PerkId[]>([]);
+  const [perkAward, setPerkAward] = useState<{
     clearedRound: number;
     bonusPoints: number;
-    choices: TavernPerk[];
+    award: TavernPerk;
+    advanceLevel: boolean;
   } | null>(null);
 
   const [streak, setStreak] = useState(0);
@@ -99,6 +104,7 @@ export const App: React.FC = () => {
   const hintTimerRef = useRef<number | null>(null);
   const bustedRef = useRef<boolean>(false);
 
+  const venue = getVenueForRound(level);
   const bossRule = mode === 'stakes' ? getBossRuleForRound(level) : null;
   const diagonalsActive = settings.diagonalsEnabled || perks.diagonalsUnlocked;
   const maxSwapsPerTurn =
@@ -106,6 +112,13 @@ export const App: React.FC = () => {
       ? 0
       : (mode === 'ante' ? ANTE_CONFIG.baseSwapsPerTurn : STAKES_CONFIG.baseSwapsPerTurn) +
         perks.extraSwapsPerTurn;
+
+  // Apply dynamic Mansion (Carpet) -> Museum (Marble) -> Vault (Steel) backdrop theme!
+  useEffect(() => {
+    const activeTheme = screen === 'menu' ? 'theme-mansion' : venue.themeClass;
+    document.body.classList.remove('theme-mansion', 'theme-museum', 'theme-vault');
+    document.body.classList.add(activeTheme);
+  }, [screen, venue.themeClass]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -197,7 +210,8 @@ export const App: React.FC = () => {
       setSwipesRemaining(STAKES_CONFIG.baseSwipesPerRound);
       setSwapsLeft(1);
       setPerks({ ...DEFAULT_PERKS });
-      setPerkDraft(null);
+      setEarnedPerkIds([]);
+      setPerkAward(null);
       setStreak(0);
       setMaxStreak(0);
       setSwipes(0);
@@ -215,7 +229,7 @@ export const App: React.FC = () => {
   );
 
   const isPaused =
-    screen !== 'playing' || showHands || showSettings || gameOver !== null || perkDraft !== null;
+    screen !== 'playing' || showHands || showSettings || gameOver !== null || perkAward !== null;
 
   const handleUsePeek = useCallback(() => {
     if (peekRemaining <= 0 || isPaused) return;
@@ -246,7 +260,7 @@ export const App: React.FC = () => {
     }
   }, [bossRule, showToast]);
 
-  const handlePickPerk = useCallback(
+  const handleClaimAward = useCallback(
     (perk: TavernPerk) => {
       unlockAudio();
       const nextPerks: ActivePerks = { ...perks };
@@ -267,31 +281,41 @@ export const App: React.FC = () => {
         nextPerks.extraSwipesPerRound += 1;
       }
 
-      const nextRound = (perkDraft?.clearedRound ?? level) + 1;
-      const nextBoss = getBossRuleForRound(nextRound);
-      const baseRoundSwipes = nextBoss?.id === 'short_fuse' ? 5 : STAKES_CONFIG.baseSwipesPerRound;
-
       setPerks(nextPerks);
+      setEarnedPerkIds((prev) => [...prev, perk.id]);
       setShoe(nextShoe);
-      setLevel(nextRound);
-      setLevelProgress(0);
-      setSwipesRemaining(baseRoundSwipes + nextPerks.extraSwipesPerRound);
-      setSwapsLeft(
-        nextBoss?.id === 'iron_table'
-          ? 0
-          : STAKES_CONFIG.baseSwapsPerTurn + nextPerks.extraSwapsPerTurn
-      );
-      if (nextBoss?.id === 'house_cut') {
-        setStreak(0);
+
+      if (perkAward?.advanceLevel) {
+        const nextRound = perkAward.clearedRound + 1;
+        const nextBoss = mode === 'stakes' ? getBossRuleForRound(nextRound) : null;
+        const baseRoundSwipes =
+          nextBoss?.id === 'short_fuse' ? 5 : STAKES_CONFIG.baseSwipesPerRound;
+        const nextVenue = getVenueForRound(nextRound);
+
+        setLevel(nextRound);
+        setLevelProgress(0);
+        setSwipesRemaining(baseRoundSwipes + nextPerks.extraSwipesPerRound);
+        setSwapsLeft(
+          nextBoss?.id === 'iron_table'
+            ? 0
+            : STAKES_CONFIG.baseSwapsPerTurn + nextPerks.extraSwapsPerTurn
+        );
+        if (nextBoss?.id === 'house_cut') {
+          setStreak(0);
+        }
+        showToast(
+          nextBoss
+            ? `BOSS ROUND ${nextRound}: ${nextBoss.title}!`
+            : `${nextVenue.name} • Award active: ${perk.title}!`
+        );
+      } else {
+        setSwapsLeft(ANTE_CONFIG.baseSwapsPerTurn + nextPerks.extraSwapsPerTurn);
+        showToast(`Royal Award active: ${perk.title}!`);
       }
-      setPerkDraft(null);
-      showToast(
-        nextBoss
-          ? `BOSS ROUND ${nextRound}: ${nextBoss.title}!`
-          : `Perk active: ${perk.title}!`
-      );
+
+      setPerkAward(null);
     },
-    [perks, shoe, perkDraft, level, showToast]
+    [perks, shoe, perkAward, mode, showToast]
   );
 
   const handleCommitSwipe = useCallback(
@@ -344,7 +368,21 @@ export const App: React.FC = () => {
           nextProg = totalProg - target;
           bonusGold = ANTE_CONFIG.roundClearGoldBonus;
           playLevelUpSound(settings.soundEnabled);
-          showToast(`Round ${nextLevel}! +${bonusGold} bonus gold`);
+          const nextV = getVenueForRound(nextLevel);
+          const prevV = getVenueForRound(level);
+          if (nextV.act !== prevV.act) {
+            const award = pickRandomPerk(perks, 'ante');
+            window.setTimeout(() => {
+              setPerkAward({
+                clearedRound: level,
+                bonusPoints: bonusGold,
+                award,
+                advanceLevel: false,
+              });
+            }, 340);
+          } else {
+            showToast(`${nextV.name} • Round ${nextLevel}! +${bonusGold} bonus gold`);
+          }
         }
 
         const nextGold = reward.jackpotBurst
@@ -403,12 +441,13 @@ export const App: React.FC = () => {
           const totalWithBonus = nextScore + bonusPoints;
           setScore(totalWithBonus);
           playLevelUpSound(settings.soundEnabled);
-          const choices = pickPerkChoices(perks, 3);
+          const award = pickRandomPerk(perks, 'stakes');
           window.setTimeout(() => {
-            setPerkDraft({
+            setPerkAward({
               clearedRound: level,
               bonusPoints,
-              choices,
+              award,
+              advanceLevel: true,
             });
           }, 340);
         } else if (nextSwipesLeft <= 0) {
@@ -455,6 +494,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="app-shell">
+      <LootDefs />
       {screen === 'menu' ? (
         <main className="menu-screen">
           <div className="menu-top-actions">
@@ -489,6 +529,13 @@ export const App: React.FC = () => {
               Tap 2 cards to swap, then swipe the strongest 5-card row or column. Powered by the{' '}
               <strong>Royal Deck</strong> &amp; <strong>2 Wild Jesters</strong>!
             </p>
+            <div className="royale-acts-strip" aria-label="3-Act Venue Progression">
+              <span className="royale-act-chip">I • Mansion</span>
+              <span className="royale-act-sep">→</span>
+              <span className="royale-act-chip">II • Museum</span>
+              <span className="royale-act-sep">→</span>
+              <span className="royale-act-chip">III • Vault</span>
+            </div>
           </div>
 
           <div className="mode-cards">
@@ -538,10 +585,28 @@ export const App: React.FC = () => {
           <div className="menu-tip">
             <Sparkles size={15} />
             <span>
-              <strong>Tip:</strong> Tap any 2 cards to swap before swiping a line. Jesters{' '}
-              <strong>(♛)</strong> are WILD!
+              <strong>Tip:</strong> Clear every 3 rounds to advance through{' '}
+              <strong>Mansion → Museum → Vault</strong> and claim 3D Royal Awards!
             </span>
           </div>
+
+          <nav className="royale-suite-links" aria-label="Swipe Games Suite">
+            <a className="royale-suite-link" href="./heist/">
+              Heist
+            </a>
+            <a className="royale-suite-link" href="./sudoku/">
+              Sudoku
+            </a>
+            <a className="royale-suite-link" href="./chess/">
+              Chess
+            </a>
+            <a className="royale-suite-link" href="./words/">
+              Words
+            </a>
+            <a className="royale-suite-link" href="./tetroids/">
+              Tetroids
+            </a>
+          </nav>
         </main>
       ) : (
         <main className="table-screen">
@@ -550,6 +615,8 @@ export const App: React.FC = () => {
             score={score}
             meter={meter}
             level={level}
+            venue={venue}
+            earnedPerkIds={earnedPerkIds}
             levelProgress={levelProgress}
             levelTarget={levelTarget}
             swipesRemaining={swipesRemaining}
@@ -604,13 +671,18 @@ export const App: React.FC = () => {
         />
       )}
 
-      {perkDraft && (
+      {perkAward && (
         <PerkModal
-          clearedRound={perkDraft.clearedRound}
-          bonusPoints={perkDraft.bonusPoints}
-          choices={perkDraft.choices}
-          upcomingBoss={getBossRuleForRound(perkDraft.clearedRound + 1)}
-          onPick={handlePickPerk}
+          clearedRound={perkAward.clearedRound}
+          bonusPoints={perkAward.bonusPoints}
+          award={perkAward.award}
+          nextVenue={getVenueForRound(perkAward.clearedRound + 1)}
+          isNewAct={
+            getVenueForRound(perkAward.clearedRound + 1).act !==
+            getVenueForRound(perkAward.clearedRound).act
+          }
+          upcomingBoss={mode === 'stakes' ? getBossRuleForRound(perkAward.clearedRound + 1) : null}
+          onClaim={handleClaimAward}
         />
       )}
 

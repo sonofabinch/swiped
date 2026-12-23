@@ -1,4 +1,54 @@
-import { ActivePerks, BossRule, TavernPerk } from './types';
+import { GadgetId } from '../../shared-art/types';
+import { ActivePerks, BossRule, GameMode, PerkId, RoyaleVenue, TavernPerk } from './types';
+
+export function getVenueForRound(round: number): RoyaleVenue {
+  const zeroBased = Math.max(0, round - 1);
+  const actCycle = Math.floor(zeroBased / 3) % 3;
+  const floorInAct = (zeroBased % 3) + 1;
+
+  if (actCycle === 0) {
+    return {
+      act: 'mansion',
+      name: 'The Mansion',
+      materialLabel: 'Royal Carpet',
+      subtitle: 'Velvet Parlor Table',
+      themeClass: 'theme-mansion',
+      actNumber: 1,
+      floorInAct,
+    };
+  }
+
+  if (actCycle === 1) {
+    return {
+      act: 'museum',
+      name: 'Grand Museum',
+      materialLabel: 'Gallery Marble',
+      subtitle: 'Moonlit Marble Hall',
+      themeClass: 'theme-museum',
+      actNumber: 2,
+      floorInAct,
+    };
+  }
+
+  return {
+    act: 'vault',
+    name: 'Royal Bank Vault',
+    materialLabel: 'Brushed Steel',
+    subtitle: 'High-Stakes Steel Vault',
+    themeClass: 'theme-vault',
+    actNumber: 3,
+    floorInAct,
+  };
+}
+
+export const PERK_AWARD_ICON: Record<PerkId, GadgetId> = {
+  extra_swap: 'velvet_gloves',
+  extra_jester: 'spare_key',
+  flush_straight_boost: 'safe_cracker',
+  pair_boost: 'lockpick_kit',
+  unlock_diagonals: 'glass_cutter',
+  extra_swipe: 'signal_jammer',
+};
 
 export const ANTE_CONFIG = {
   startingGold: 100,
@@ -96,15 +146,26 @@ export const TAVERN_PERK_POOL: TavernPerk[] = [
   },
 ];
 
-export function pickPerkChoices(current: ActivePerks, count = 3): TavernPerk[] {
+export function pickPerkChoices(
+  current: ActivePerks,
+  count = 3,
+  mode: GameMode = 'stakes'
+): TavernPerk[] {
   const eligible = TAVERN_PERK_POOL.filter((p) => {
     if (p.id === 'unlock_diagonals' && current.diagonalsUnlocked) return false;
     if (p.id === 'extra_swap' && current.extraSwapsPerTurn >= 1) return false;
     if (p.id === 'extra_jester' && current.extraJesters >= 2) return false;
-    if (p.id === 'extra_swipe' && current.extraSwipesPerRound >= 2) return false;
+    if (p.id === 'extra_swipe' && (mode === 'ante' || current.extraSwipesPerRound >= 2)) {
+      return false;
+    }
     return true;
   });
 
   const shuffled = [...eligible].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, count);
+}
+
+export function pickRandomPerk(current: ActivePerks, mode: GameMode = 'stakes'): TavernPerk {
+  const picks = pickPerkChoices(current, 1, mode);
+  return picks[0] ?? TAVERN_PERK_POOL[2];
 }

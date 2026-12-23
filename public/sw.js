@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-royale-v10';
+const CACHE_NAME = 'swipe-royale-v11';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();

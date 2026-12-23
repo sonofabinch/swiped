@@ -1,7 +1,16 @@
 import React from 'react';
 import { Award, Crown, RotateCcw, Sparkles, Swords, Trophy, X } from 'lucide-react';
+import { GadgetIcon } from '../../shared-art/GadgetIcon';
+import { PERK_AWARD_ICON } from '../game/modes';
 import { HAND_DEFINITIONS } from '../game/poker';
-import { BossRule, GameSettings, HighScoreRecord, RunStats, TavernPerk } from '../game/types';
+import {
+  BossRule,
+  GameSettings,
+  HighScoreRecord,
+  RoyaleVenue,
+  RunStats,
+  TavernPerk,
+} from '../game/types';
 
 interface HandsModalProps {
   onClose: () => void;
@@ -142,29 +151,48 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ settings, onChange
 interface PerkModalProps {
   clearedRound: number;
   bonusPoints: number;
-  choices: TavernPerk[];
+  award: TavernPerk;
+  nextVenue: RoyaleVenue;
+  isNewAct: boolean;
   upcomingBoss: BossRule | null;
-  onPick: (perk: TavernPerk) => void;
+  onClaim: (perk: TavernPerk) => void;
 }
 
 export const PerkModal: React.FC<PerkModalProps> = ({
   clearedRound,
   bonusPoints,
-  choices,
+  award,
+  nextVenue,
+  isNewAct,
   upcomingBoss,
-  onPick,
+  onClaim,
 }) => {
   return (
     <div className="modal-backdrop">
-      <div className="modal-card perk-modal">
+      <div className="modal-card perk-modal royale-award-modal">
         <div className="gameover-badge">
           <Crown size={15} /> ROUND {clearedRound} CLEARED!
         </div>
-        <h2 className="perk-heading">Choose a Royal Perk</h2>
+
+        <div className="royale-award-stage">
+          <div className="royale-award-ring" />
+          <GadgetIcon id={PERK_AWARD_ICON[award.id]} className="royale-award-svg" />
+        </div>
+
+        <h2 className="perk-heading">{award.title}</h2>
+        <p className="royale-award-desc">{award.description}</p>
+
         {bonusPoints > 0 && (
           <p className="perk-bonus">
             Leftover swipes earned <strong>+{bonusPoints} bonus points</strong>!
           </p>
+        )}
+
+        {isNewAct && (
+          <div className="royale-venue-banner">
+            <Sparkles size={14} /> ENTERING ACT {nextVenue.actNumber}:{' '}
+            <strong>{nextVenue.name}</strong> ({nextVenue.materialLabel})
+          </div>
         )}
 
         {upcomingBoss && (
@@ -176,16 +204,9 @@ export const PerkModal: React.FC<PerkModalProps> = ({
           </div>
         )}
 
-        <div className="perk-choices">
-          {choices.map((perk) => (
-            <button key={perk.id} className="perk-btn" onClick={() => onPick(perk)}>
-              <div className="perk-btn-title">
-                <Sparkles size={15} /> {perk.title}
-              </div>
-              <div className="perk-btn-desc">{perk.description}</div>
-            </button>
-          ))}
-        </div>
+        <button className="btn-primary" onClick={() => onClaim(award)}>
+          <Crown size={17} /> Claim &amp; Advance to Round {clearedRound + 1}
+        </button>
       </div>
     </div>
   );

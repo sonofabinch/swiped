@@ -89,6 +89,18 @@ export interface BossRule {
   description: string;
 }
 
+export type RoyaleAct = 'mansion' | 'museum' | 'vault';
+
+export interface RoyaleVenue {
+  act: RoyaleAct;
+  name: string;
+  materialLabel: string;
+  subtitle: string;
+  themeClass: 'theme-mansion' | 'theme-museum' | 'theme-vault';
+  actNumber: number;
+  floorInAct: number;
+}
+
 export interface RunStats {
   mode: GameMode;
   score: number;

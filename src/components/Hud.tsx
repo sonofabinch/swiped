@@ -10,15 +10,18 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { ANTE_CONFIG } from '../game/modes';
+import { ANTE_CONFIG, PERK_AWARD_ICON } from '../game/modes';
 import { getStreakMultiplier } from '../game/poker';
-import { BossRule, GameMode } from '../game/types';
+import { BossRule, GameMode, PerkId, RoyaleVenue } from '../game/types';
+import { GadgetIcon } from '../../shared-art/GadgetIcon';
 
 interface HudProps {
   mode: GameMode;
   score: number;
   meter: number; // Gold in Royal Ante, Round Score in Tavern Stakes
   level: number;
+  venue: RoyaleVenue;
+  earnedPerkIds: PerkId[];
   levelProgress: number;
   levelTarget: number;
   swipesRemaining: number; // used in Tavern Stakes
@@ -40,6 +43,8 @@ export const Hud: React.FC<HudProps> = ({
   score,
   meter,
   level,
+  venue,
+  earnedPerkIds,
   levelProgress,
   levelTarget,
   swipesRemaining,
@@ -73,7 +78,9 @@ export const Hud: React.FC<HudProps> = ({
         </button>
 
         <div className="score-cluster">
-          <span className="score-label">ROUND {level} • SCORE</span>
+          <span className="score-label">
+            ACT {venue.actNumber} • {venue.name.toUpperCase()} ({venue.floorInAct}/3)
+          </span>
           <span className="score-value">{score.toLocaleString()}</span>
         </div>
 
@@ -150,7 +157,16 @@ export const Hud: React.FC<HudProps> = ({
             </div>
           ) : (
             <div className="level-progress-wrap">
-              <span className="meta-label">Fill meter to claim a Royal Perk!</span>
+              <span className="meta-label">
+                Round {level} • {venue.materialLabel}
+              </span>
+              {earnedPerkIds.length > 0 && (
+                <div className="hud-awards-row" aria-label="Earned Royal Awards">
+                  {earnedPerkIds.slice(-4).map((pid, idx) => (
+                    <GadgetIcon key={`${pid}-${idx}`} id={PERK_AWARD_ICON[pid]} className="hud-award-mini" />
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
