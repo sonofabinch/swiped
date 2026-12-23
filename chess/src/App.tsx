@@ -2,10 +2,15 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Chess, PieceSymbol, Square } from 'chess.js';
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Copy,
   Flag,
   Globe,
   HelpCircle,
+  History,
   Home,
   KeyRound,
   Lightbulb,
@@ -74,6 +79,25 @@ import {
 
 type Screen = 'menu' | 'playing';
 type GameMode = 'bot' | 'local' | 'online';
+type BotStage = 'piece' | 'options' | 'target';
+
+interface BotPreview {
+  from: Square;
+  to: Square;
+  san: string;
+  stage: BotStage;
+}
+
+interface HistoryPly {
+  ply: number;
+  moveNumber: number;
+  side: ChessSide;
+  san: string;
+  from: Square;
+  to: Square;
+  piece: PieceSymbol;
+  fen: string;
+}
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'] as const;
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'] as const;
@@ -154,6 +178,9 @@ export const App: React.FC = () => {
     null
   );
   const [botThinking, setBotThinking] = useState(false);
+  const [botPreview, setBotPreview] = useState<BotPreview | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const [reviewPly, setReviewPly] = useState<number | null>(null);
 
   // Online Jackbox Two-Code state
   const [joinCodeInput, setJoinCodeInput] = useState('');
@@ -230,11 +257,86 @@ export const App: React.FC = () => {
     []
   );
 
-  // Legal moves for currently selected square
+  // Build non-destructive move history frames from PGN (works in Solo, Local & Online)
+  const historyFrames = useMemo<HistoryPly[]>(() => {
+    if (!pgn) return [];
+    const parsed = new Chess();
+    try {
+      parsed.loadPgn(pgn);
+    } catch {
+      return [];
+    }
+    const verboseMoves = parsed.history({ verbose: true });
+    const replay = new Chess();
+    const frames: HistoryPly[] = [];
+    verboseMoves.forEach((m, idx) => {
+      replay.move(m);
+      frames.push({
+        ply: idx + 1,
+        moveNumber: Math.floor(idx / 2) + 1,
+        side: m.color,
+        san: m.san,
+        from: m.from as Square,
+        to: m.to as Square,
+        piece: m.piece,
+        fen: replay.fen(),
+      });
+    });
+    return frames;
+  }, [pgn]);
+
+  const historyPairs = useMemo(() => {
+    const rows: { moveNumber: number; white?: HistoryPly; black?: HistoryPly }[] = [];
+    for (let i = 0; i < historyFrames.length; i += 2) {
+      rows.push({
+        moveNumber: Math.floor(i / 2) + 1,
+        white: historyFrames[i],
+        black: historyFrames[i + 1],
+      });
+    }
+    return rows;
+  }, [historyFrames]);
+
+  const isReviewing = reviewPly !== null;
+
+  // Board displayed on screen (either live game OR non-destructive historical snapshot)
+  const displayFen = useMemo(() => {
+    if (reviewPly === null) return fen;
+    if (reviewPly <= 0) return new Chess().fen();
+    const frame = historyFrames[Math.min(reviewPly, historyFrames.length) - 1];
+    return frame ? frame.fen : fen;
+  }, [reviewPly, historyFrames, fen]);
+
+  const displayChess = useMemo(() => {
+    if (reviewPly === null) return chess;
+    const c = new Chess();
+    try {
+      c.load(displayFen);
+    } catch {
+      c.reset();
+    }
+    return c;
+  }, [reviewPly, chess, displayFen]);
+
+  const displayLastMove = useMemo(() => {
+    if (reviewPly === null) return lastMove;
+    if (reviewPly <= 0) return null;
+    const frame = historyFrames[Math.min(reviewPly, historyFrames.length) - 1];
+    return frame ? { from: frame.from, to: frame.to } : null;
+  }, [reviewPly, historyFrames, lastMove]);
+
+  // Legal moves for currently selected square (or for Vault Bot's telegraphed piece in Stage 2/3)
   const legalTargets = useMemo(() => {
     const map = new Map<Square, { isCapture: boolean; isPromotion: boolean }>();
-    if (!selectedSquare) return map;
-    const moves = chess.moves({ square: selectedSquare, verbose: true });
+    if (isReviewing) return map;
+
+    const originSquare: Square | null =
+      botPreview && (botPreview.stage === 'options' || botPreview.stage === 'target')
+        ? botPreview.from
+        : selectedSquare;
+
+    if (!originSquare) return map;
+    const moves = chess.moves({ square: originSquare, verbose: true });
     for (const m of moves) {
       map.set(m.to as Square, {
         isCapture: Boolean(m.captured),
@@ -242,13 +344,13 @@ export const App: React.FC = () => {
       });
     }
     return map;
-  }, [chess, selectedSquare]);
+  }, [chess, selectedSquare, botPreview, isReviewing]);
 
   // Find king square if in check
   const checkedKingSquare = useMemo<Square | null>(() => {
-    if (!chess.inCheck()) return null;
-    const turn = chess.turn();
-    const board = chess.board();
+    if (!displayChess.inCheck()) return null;
+    const turn = displayChess.turn();
+    const board = displayChess.board();
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 8; c++) {
         const sq = board[r][c];
@@ -258,9 +360,9 @@ export const App: React.FC = () => {
       }
     }
     return null;
-  }, [chess]);
+  }, [displayChess]);
 
-  const captures = useMemo(() => computeMaterialAndCaptures(fen), [fen]);
+  const captures = useMemo(() => computeMaterialAndCaptures(displayFen), [displayFen]);
 
   const matchStatus: OnlineMatchStatus = useMemo(() => {
     if (mode === 'online' && onlineMatch) return onlineMatch.status;
@@ -541,30 +643,90 @@ export const App: React.FC = () => {
     ]
   );
 
-  // Trigger Vault Bot move when it's the bot's turn
+  // Trigger telegraphed step-by-step Vault Bot move when it's the bot's turn:
+  // 1. Highlight moving piece -> 2. Show its legal moves -> 3. Highlight chosen target -> 4. Move
   useEffect(() => {
-    if (screen !== 'playing' || mode !== 'bot' || isGameOver) return;
+    if (screen !== 'playing' || mode !== 'bot' || isGameOver || isReviewing) return;
     if (chess.turn() === playerSide) return;
 
+    let cancelled = false;
+    const timers: number[] = [];
     setBotThinking(true);
-    const timer = window.setTimeout(() => {
-      const choice = pickBotMove(fen, botDifficulty);
-      setBotThinking(false);
-      if (choice) {
-        commitMove(choice.from as Square, choice.to as Square, choice.promotion);
-      }
-    }, 340);
+    setBotPreview(null);
+
+    // Step 0: brief pause after player's move so the board feels calm & readable
+    timers.push(
+      window.setTimeout(() => {
+        if (cancelled) return;
+        const choice = pickBotMove(fen, botDifficulty);
+        if (!choice) {
+          setBotThinking(false);
+          return;
+        }
+
+        const fromSq = choice.from as Square;
+        const toSq = choice.to as Square;
+
+        // Stage 1: Highlight the bot's moving piece
+        setBotPreview({ from: fromSq, to: toSq, san: choice.san, stage: 'piece' });
+        playSelectSound(settings.soundEnabled);
+
+        // Stage 2: Reveal all possible moves for that piece
+        timers.push(
+          window.setTimeout(() => {
+            if (cancelled) return;
+            setBotPreview({ from: fromSq, to: toSq, san: choice.san, stage: 'options' });
+          }, 620)
+        );
+
+        // Stage 3: Highlight the exact target square it is about to move to
+        timers.push(
+          window.setTimeout(() => {
+            if (cancelled) return;
+            setBotPreview({ from: fromSq, to: toSq, san: choice.san, stage: 'target' });
+            playSelectSound(settings.soundEnabled);
+          }, 1340)
+        );
+
+        // Stage 4: Execute the move
+        timers.push(
+          window.setTimeout(() => {
+            if (cancelled) return;
+            setBotPreview(null);
+            setBotThinking(false);
+            commitMove(fromSq, toSq, choice.promotion);
+          }, 2060)
+        );
+      }, 420)
+    );
 
     return () => {
-      window.clearTimeout(timer);
+      cancelled = true;
+      timers.forEach((id) => window.clearTimeout(id));
+      setBotPreview(null);
       setBotThinking(false);
     };
-  }, [screen, mode, isGameOver, chess, playerSide, fen, botDifficulty, commitMove]);
+  }, [
+    screen,
+    mode,
+    isGameOver,
+    isReviewing,
+    chess,
+    playerSide,
+    fen,
+    botDifficulty,
+    settings.soundEnabled,
+    commitMove,
+  ]);
 
   // Square tap handler
   const handleSquareTap = useCallback(
     (sq: Square) => {
       unlockAudio();
+      if (isReviewing) {
+        showToast('Viewing history — tap Live to resume playing');
+        return;
+      }
       if (isGameOver || botThinking) return;
 
       const currentTurn = chess.turn();
@@ -600,6 +762,7 @@ export const App: React.FC = () => {
       }
     },
     [
+      isReviewing,
       isGameOver,
       botThinking,
       chess,
@@ -625,6 +788,8 @@ export const App: React.FC = () => {
     setLastMove(null);
     setSelectedSquare(null);
     setHintMove(null);
+    setReviewPly(null);
+    setShowHistory(false);
     setVictory(null);
     setOnlineMatch(null);
     setMySeatCode(null);
@@ -655,6 +820,8 @@ export const App: React.FC = () => {
     setLastMove(null);
     setSelectedSquare(null);
     setHintMove(null);
+    setReviewPly(null);
+    setShowHistory(false);
     setVictory(null);
     setOnlineMatch(null);
     setMySeatCode(null);
@@ -690,6 +857,8 @@ export const App: React.FC = () => {
     );
     setSelectedSquare(null);
     setHintMove(null);
+    setReviewPly(null);
+    setShowHistory(false);
     setVictory(null);
     setScreen('playing');
   };
@@ -714,6 +883,8 @@ export const App: React.FC = () => {
       setPgn(created.match.pgn);
       setLastMove(null);
       setSelectedSquare(null);
+      setReviewPly(null);
+      setShowHistory(false);
       setVictory(null);
       setSavedSeats(
         rememberOnlineSeat({
@@ -757,6 +928,8 @@ export const App: React.FC = () => {
           : null
       );
       setSelectedSquare(null);
+      setReviewPly(null);
+      setShowHistory(false);
       setVictory(null);
       setSavedSeats(
         rememberOnlineSeat({
@@ -905,7 +1078,23 @@ export const App: React.FC = () => {
   };
 
   const statusText = useMemo(() => {
+    if (isReviewing) {
+      if (reviewPly === 0) return 'History • Starting Position';
+      const frame = historyFrames[(reviewPly || 1) - 1];
+      return frame
+        ? `History • #${frame.moveNumber} ${sideLabel(frame.side)}: ${frame.san}`
+        : 'Viewing Move History';
+    }
     if (victory) return victory.headline;
+    if (botPreview) {
+      if (botPreview.stage === 'piece') {
+        return `${BOT_LEVELS[botDifficulty].name} selects ${botPreview.from.toUpperCase()}…`;
+      }
+      if (botPreview.stage === 'options') {
+        return `${BOT_LEVELS[botDifficulty].name} eyeing moves…`;
+      }
+      return `${BOT_LEVELS[botDifficulty].name} moving to ${botPreview.to.toUpperCase()} (${botPreview.san})`;
+    }
     if (botThinking) return `${BOT_LEVELS[botDifficulty].name} thinking…`;
     if (chess.inCheck()) return `CHECK — ${sideLabel(currentTurn)} to move`;
     if (mode === 'online') {
@@ -914,7 +1103,19 @@ export const App: React.FC = () => {
         : `Waiting for ${sideLabel(currentTurn)}…`;
     }
     return `${sideLabel(currentTurn)} to move`;
-  }, [victory, botThinking, botDifficulty, chess, currentTurn, mode, playerSide]);
+  }, [
+    isReviewing,
+    reviewPly,
+    historyFrames,
+    victory,
+    botPreview,
+    botThinking,
+    botDifficulty,
+    chess,
+    currentTurn,
+    mode,
+    playerSide,
+  ]);
 
   return (
     <div className="app-shell">
@@ -1099,6 +1300,8 @@ export const App: React.FC = () => {
                 aria-label="Back to menu"
                 onClick={() => {
                   setVictory(null);
+                  setReviewPly(null);
+                  setShowHistory(false);
                   setScreen('menu');
                 }}
               >
@@ -1148,6 +1351,61 @@ export const App: React.FC = () => {
               </div>
             </header>
 
+            {/* Non-Destructive History Review Scrubber Banner */}
+            {isReviewing && (
+              <div className="c-review-bar">
+                <div className="c-review-nav">
+                  <button
+                    className="c-review-btn"
+                    aria-label="Start of game"
+                    disabled={reviewPly <= 0}
+                    onClick={() => setReviewPly(0)}
+                  >
+                    <ChevronsLeft size={15} />
+                  </button>
+                  <button
+                    className="c-review-btn"
+                    aria-label="Previous move"
+                    disabled={reviewPly <= 0}
+                    onClick={() => setReviewPly((p) => Math.max(0, (p ?? 0) - 1))}
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                </div>
+                <span className="c-review-label">
+                  Move {reviewPly} / {historyFrames.length}
+                </span>
+                <div className="c-review-nav">
+                  <button
+                    className="c-review-btn"
+                    aria-label="Next move"
+                    disabled={reviewPly >= historyFrames.length}
+                    onClick={() =>
+                      setReviewPly((p) =>
+                        p === null ? null : p + 1 >= historyFrames.length ? null : p + 1
+                      )
+                    }
+                  >
+                    <ChevronRight size={15} />
+                  </button>
+                  <button
+                    className="c-review-btn"
+                    aria-label="Return to live board"
+                    onClick={() => setReviewPly(null)}
+                  >
+                    <ChevronsRight size={15} />
+                  </button>
+                  <button
+                    className="c-btn compact gold"
+                    style={{ padding: '4px 9px', fontSize: 11 }}
+                    onClick={() => setReviewPly(null)}
+                  >
+                    Live
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* Top Player Bar */}
             <div
               className={`c-player-bar ${
@@ -1191,11 +1449,17 @@ export const App: React.FC = () => {
               <div className="c-board-frame">
                 <div className="c-board-grid" role="grid" aria-label="Swipe Chess Board">
                   {renderedSquares.map(({ sq, rIdx, cIdx, isLight, rank, file }) => {
-                    const piece = chess.get(sq);
-                    const isSelected = selectedSquare === sq;
+                    const piece = displayChess.get(sq);
+                    const isSelected = !isReviewing && selectedSquare === sq;
+                    const isBotOrigin = !isReviewing && botPreview?.from === sq;
+                    const isBotTarget =
+                      !isReviewing && botPreview?.stage === 'target' && botPreview.to === sq;
                     const legal = legalTargets.get(sq);
-                    const isLast = lastMove && (lastMove.from === sq || lastMove.to === sq);
-                    const isHint = hintMove && (hintMove.from === sq || hintMove.to === sq);
+                    const isLast =
+                      displayLastMove &&
+                      (displayLastMove.from === sq || displayLastMove.to === sq);
+                    const isHint =
+                      !isReviewing && hintMove && (hintMove.from === sq || hintMove.to === sq);
                     const isCheckSq = checkedKingSquare === sq;
                     const delaySec = -((rIdx * 8 + cIdx) % 11) * 1.15;
 
@@ -1209,6 +1473,8 @@ export const App: React.FC = () => {
                           isLast ? 'last-move' : '',
                           isHint ? 'hint-sq' : '',
                           isSelected ? 'selected' : '',
+                          isBotOrigin ? 'bot-origin' : '',
+                          isBotTarget ? 'bot-target' : '',
                           isCheckSq ? 'in-check' : '',
                         ]
                           .filter(Boolean)
@@ -1322,6 +1588,17 @@ export const App: React.FC = () => {
                   <span>Hint</span>
                 </button>
               )}
+
+              <button
+                className={`c-ctrl-btn ${showHistory || isReviewing ? 'active' : ''}`}
+                onClick={() => setShowHistory(true)}
+              >
+                <History size={17} />
+                <span>History</span>
+                {historyFrames.length > 0 && (
+                  <span className="c-ctrl-badge">{historyFrames.length}</span>
+                )}
+              </button>
 
               <button
                 className="c-ctrl-btn"
@@ -1518,6 +1795,8 @@ export const App: React.FC = () => {
                 className="c-btn"
                 onClick={() => {
                   setVictory(null);
+                  setReviewPly(null);
+                  setShowHistory(false);
                   setScreen('menu');
                 }}
               >
@@ -1606,6 +1885,112 @@ export const App: React.FC = () => {
             <button className="c-btn primary" onClick={() => setShowGuide(false)}>
               Back to Board
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Non-Destructive Move History Modal (All Modes: Solo, Local, Online) */}
+      {showHistory && (
+        <div className="c-modal-backdrop" onClick={() => setShowHistory(false)}>
+          <div className="c-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="c-modal-head">
+              <h2 className="c-modal-title">Move History ({historyFrames.length})</h2>
+              <button className="c-icon-btn" onClick={() => setShowHistory(false)}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <p className="c-copy-muted">
+              Tap any move below to preview the board at that moment without undoing or affecting
+              the live game.
+            </p>
+
+            {historyPairs.length === 0 ? (
+              <div className="c-history-empty">No moves played yet.</div>
+            ) : (
+              <div className="c-history-list">
+                {historyPairs.map((pair) => (
+                  <div key={pair.moveNumber} className="c-history-row">
+                    <span className="c-history-num">{pair.moveNumber}.</span>
+                    {pair.white ? (
+                      <button
+                        className={`c-history-cell ice ${
+                          (reviewPly === null && pair.white.ply === historyFrames.length) ||
+                          reviewPly === pair.white.ply
+                            ? 'current'
+                            : ''
+                        }`}
+                        onClick={() => {
+                          setReviewPly(
+                            pair.white!.ply === historyFrames.length ? null : pair.white!.ply
+                          );
+                          setShowHistory(false);
+                        }}
+                      >
+                        <ChessPieceIcon
+                          type={pair.white.piece}
+                          side="w"
+                          className="c-history-icon"
+                        />
+                        <span>{pair.white.san}</span>
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+                    {pair.black ? (
+                      <button
+                        className={`c-history-cell obsidian ${
+                          (reviewPly === null && pair.black.ply === historyFrames.length) ||
+                          reviewPly === pair.black.ply
+                            ? 'current'
+                            : ''
+                        }`}
+                        onClick={() => {
+                          setReviewPly(
+                            pair.black!.ply === historyFrames.length ? null : pair.black!.ply
+                          );
+                          setShowHistory(false);
+                        }}
+                      >
+                        <ChessPieceIcon
+                          type={pair.black.piece}
+                          side="b"
+                          className="c-history-icon"
+                        />
+                        <span>{pair.black.san}</span>
+                      </button>
+                    ) : (
+                      <div />
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div style={{ display: 'flex', gap: 8 }}>
+              {historyFrames.length > 0 && (
+                <button
+                  className="c-btn compact"
+                  style={{ flex: 1 }}
+                  onClick={() => {
+                    setReviewPly(0);
+                    setShowHistory(false);
+                  }}
+                >
+                  Replay from Start
+                </button>
+              )}
+              <button
+                className="c-btn compact primary"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  setReviewPly(null);
+                  setShowHistory(false);
+                }}
+              >
+                {isReviewing ? 'Return to Live' : 'Close'}
+              </button>
+            </div>
           </div>
         </div>
       )}
