@@ -1444,7 +1444,11 @@ export const App: React.FC = () => {
                   <span>
                     {botThinking
                       ? `${players[1]?.name} finding word…`
-                      : `${players[turnIndex]?.name || 'Player'}'s Turn • Bag: ${bagCount}`}
+                      : `${
+                          players[turnIndex]?.name?.trim().toLowerCase() === 'you'
+                            ? 'Your Turn'
+                            : `${players[turnIndex]?.name || 'Player'}'s Turn`
+                        } • Bag: ${bagCount}`}
                   </span>
                 </div>
               </div>
@@ -2022,7 +2026,11 @@ export const App: React.FC = () => {
               <GadgetIcon id={victory.awardId} className="w-award-svg" />
             </div>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: 19, fontWeight: 800 }}>{victory.winnerName} Wins!</div>
+              <div style={{ fontSize: 19, fontWeight: 800 }}>
+                {victory.winnerName.trim().toLowerCase() === 'you'
+                  ? 'You Win!'
+                  : `${victory.winnerName} Wins!`}
+              </div>
               <div style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 3 }}>
                 Final Score: {victory.winnerScore} pts
               </div>
