@@ -229,6 +229,7 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+#variable_conflict use_column
 declare
   v_seat public.words_match_seats;
   v_match public.words_matches;
@@ -247,16 +248,16 @@ declare
   v_best_score integer := -1;
 begin
   select * into v_seat
-  from public.words_match_seats
-  where seat_code = upper(trim(p_seat_code));
+  from public.words_match_seats ws
+  where ws.seat_code = upper(trim(p_seat_code));
 
   if not found then
     raise exception 'Invalid seat code';
   end if;
 
   select * into v_match
-  from public.words_matches
-  where id = v_seat.match_id
+  from public.words_matches wm
+  where wm.id = v_seat.match_id
   for update;
 
   if v_match.status <> 'active' then
@@ -483,6 +484,7 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+#variable_conflict use_column
 declare
   v_seat public.words_match_seats;
   v_match public.words_matches;
@@ -499,16 +501,16 @@ declare
   v_i integer;
 begin
   select * into v_seat
-  from public.words_match_seats
-  where seat_code = upper(trim(p_seat_code));
+  from public.words_match_seats ws
+  where ws.seat_code = upper(trim(p_seat_code));
 
   if not found then
     raise exception 'Invalid seat code';
   end if;
 
   select * into v_match
-  from public.words_matches
-  where id = v_seat.match_id
+  from public.words_matches wm
+  where wm.id = v_seat.match_id
   for update;
 
   if v_match.status <> 'active' then
