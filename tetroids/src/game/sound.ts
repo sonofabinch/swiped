@@ -33,6 +33,27 @@ export function playSpinWhoosh(enabled: boolean): void {
   osc.stop(t + 0.08);
 }
 
+export function playFlipShimmer(enabled: boolean): void {
+  if (!enabled) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  [440, 660, 880].forEach((freq, i) => {
+    const start = t + i * 0.035;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, start);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.25, start + 0.09);
+    gain.gain.setValueAtTime(0.07, start);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + 0.12);
+  });
+}
+
 export function playDockClunk(enabled: boolean, slammed = false): void {
   if (!enabled) return;
   const ctx = getCtx();

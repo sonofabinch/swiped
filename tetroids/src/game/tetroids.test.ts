@@ -6,9 +6,11 @@ import {
   computeGhostDock,
   DockGrid,
   getRingCells,
+  getRotatedCells,
   gridKey,
   isPerimeterBreached,
   resolveClears,
+  SAFE_RADIUS,
   spawnTetroid,
 } from './engine';
 
@@ -86,6 +88,14 @@ describe('Swipe Tetroids — Orbital Physics, Hybrid Clears & Power-Ups', () => 
     expect(crushed[gridKey(0, 1)]?.shapeId).toBe('Z');
 
     expect(isPerimeterBreached(grid)).toBe(false);
-    expect(isPerimeterBreached({ [gridKey(6, 0)]: { shapeId: 'I', placedAt: 1 } })).toBe(true);
+    expect(isPerimeterBreached({ [gridKey(SAFE_RADIUS + 1, 0)]: { shapeId: 'I', placedAt: 1 } })).toBe(true);
+  });
+
+  it('mirror-flips asymmetric shapes cleanly (e.g. L mirrors horizontally into J geometry)', () => {
+    const normalL = getRotatedCells('L', 0, false);
+    const flippedL = getRotatedCells('L', 0, true);
+    expect(normalL).toContainEqual({ x: 1, y: 1 });
+    expect(flippedL).toContainEqual({ x: -1, y: 1 });
+    expect(flippedL).not.toContainEqual({ x: 1, y: 1 });
   });
 });

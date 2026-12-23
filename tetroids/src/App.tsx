@@ -3,6 +3,7 @@ import {
   Bomb,
   Crosshair,
   Flame,
+  FlipHorizontal2,
   HelpCircle,
   Home,
   Magnet,
@@ -43,6 +44,7 @@ import {
 import {
   playClearExplosion,
   playDockClunk,
+  playFlipShimmer,
   playGameOverTone,
   playPowerUpBlast,
   playSpinWhoosh,
@@ -106,7 +108,7 @@ function randomAward(): GadgetId {
   return AWARD_IDS[Math.floor(Math.random() * AWARD_IDS.length)];
 }
 
-const ARENA_CELLS = 16; // -8..+8 grid units visible inside the canvas
+const ARENA_CELLS = 22; // -11..+11 grid units visible -> sleek smaller blocks & wide orbital room
 
 export const App: React.FC = () => {
   const [screen, setScreen] = useState<Screen>('menu');
@@ -194,6 +196,11 @@ export const App: React.FC = () => {
     lastY: 0,
     startTime: 0,
     moved: false,
+  });
+
+  const lastTapRef = useRef<{ time: number; preTapAngle: number }>({
+    time: 0,
+    preTapAngle: 0,
   });
 
   const armedRef = useRef<PowerUpType | null>(null);
@@ -446,6 +453,16 @@ export const App: React.FC = () => {
     playSpinWhoosh(soundRef.current);
   }, []);
 
+  const triggerMirrorFlip = useCallback(() => {
+    const active = simRef.current.active;
+    if (!active || pausedRef.current || gameOverRef.current) return;
+    unlockAudio();
+    active.flipped = !active.flipped;
+    active.flipProgress = 0; // kick off 0 -> 1 3D out-of-plane flip animation!
+    emitParticles(active.x, active.y, TETROID_SHAPES[active.shapeId].rim, 7);
+    playFlipShimmer(soundRef.current);
+  }, [emitParticles]);
+
   const triggerSlamDock = useCallback(() => {
     const active = simRef.current.active;
     if (!active || pausedRef.current || gameOverRef.current) return;
@@ -500,13 +517,15 @@ export const App: React.FC = () => {
       } else if (e.key === 'e' || e.key === 'E' || e.key === ' ') {
         e.preventDefault();
         triggerSpin(1, 1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        triggerMirrorFlip();
       } else if (e.key === 'Enter' || e.key === 'Shift') {
         triggerSlamDock();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [screen, triggerSpin, triggerSlamDock]);
+  }, [screen, triggerSpin, triggerMirrorFlip, triggerSlamDock]);
 
   // Convert canvas client coordinates to grid units
   const clientToGrid = (clientX: number, clientY: number): { gx: number; gy: number } => {
@@ -621,8 +640,21 @@ export const App: React.FC = () => {
     const dy = e.clientY - p.startY;
     const dist = Math.hypot(dx, dy);
 
-    // Quick Tap -> crisp 90° spin
+    // Quick Tap -> single tap spins 90°, DOUBLE-TAP performs 3D Mirror Flip!
     if (elapsed < 220 && dist < 18) {
+      const nowMs = performance.now();
+      const active = simRef.current.active;
+      if (nowMs - lastTapRef.current.time < 320 && active) {
+        // Double-tap detected: restore pre-tap angle so flip happens cleanly without extra spin
+        active.omega = 0;
+        active.angle = lastTapRef.current.preTapAngle;
+        lastTapRef.current.time = 0;
+        triggerMirrorFlip();
+        return;
+      }
+      if (active) {
+        lastTapRef.current = { time: nowMs, preTapAngle: active.angle };
+      }
       triggerSpin(1, 1);
       return;
     }
@@ -736,6 +768,11 @@ export const App: React.FC = () => {
         if (Math.abs(t.omega) < 1.2) {
           const targetAngle = Math.round(t.angle / (Math.PI / 2)) * (Math.PI / 2);
           t.angle += (targetAngle - t.angle) * Math.min(1, dt * 8.5);
+        }
+
+        // Advance 3D out-of-plane mirror-flip tumble animation (0 -> 1 over 0.36s)
+        if (t.flipProgress < 1) {
+          t.flipProgress = Math.min(1, t.flipProgress + dt / 0.36);
         }
 
         // Check magnetic docking contact with the central cluster
@@ -911,28 +948,83 @@ export const App: React.FC = () => {
             );
           }
 
-          // Draw Free-Floating Active Tetroid (continuous 360° Asteroids position & rotation!)
+          // Draw Free-Floating Active Tetroid with true 3D floating depth & 3D Mirror-Flip tumble!
           if (sim.active) {
             const t = sim.active;
             const st = TETROID_SHAPES[t.shapeId];
-            const baseCells = getRotatedCells(t.shapeId, 0);
+            const isFlipping = t.flipProgress < 1;
+            const phi = isFlipping ? t.flipProgress * Math.PI : 0;
+            // Seamlessly swap mirrored geometry right at edge-on midpoint (phi = PI/2)
+            const visualFlipped = isFlipping && t.flipProgress < 0.5 ? !t.flipped : t.flipped;
+            const baseCells = getRotatedCells(t.shapeId, 0, visualFlipped);
+
+            const hoverPulse = 1.04 + Math.sin(now * 0.0042) * 0.025;
+            const depthLift = isFlipping ? 1 + Math.sin(phi) * 0.28 : 1;
+            const flipScaleX = isFlipping ? Math.max(0.08, Math.abs(Math.cos(phi))) : 1;
+            const edgeThick = isFlipping ? Math.sin(phi) * cellPx * 0.44 : 0;
+            const shadowOffset = (isFlipping ? 9 + Math.sin(phi) * 14 : 6) * (cellPx / 22);
+
+            const px = cx + t.x * cellPx;
+            const py = cy + t.y * cellPx;
+
+            // 1. Soft zero-G depth shadow projected onto orbital plane below
             ctx.save();
-            ctx.translate(cx + t.x * cellPx, cy + t.y * cellPx);
+            ctx.translate(px + shadowOffset, py + shadowOffset * 1.15);
             ctx.rotate(t.angle);
-            ctx.shadowColor = st.glow;
-            ctx.shadowBlur = 14;
+            ctx.scale(flipScaleX * hoverPulse, hoverPulse);
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
             for (const c of baseCells) {
-              draw3DBlock(
-                ctx,
-                c.x * cellPx,
-                c.y * cellPx,
-                cellPx * 1.04,
-                st.hi,
-                st.mid,
-                st.lo,
-                '#ffffff',
-                0.98
-              );
+              const hs = cellPx * 0.44;
+              ctx.fillRect(c.x * cellPx - hs, c.y * cellPx - hs, hs * 2, hs * 2);
+            }
+            ctx.restore();
+
+            // 2. Sculpted 3D Floating Tetroid (with solid extruded side-wall thickness during 3D flip!)
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(t.angle);
+            ctx.scale(depthLift * hoverPulse, depthLift * hoverPulse);
+            ctx.shadowColor = st.glow;
+            ctx.shadowBlur = isFlipping ? 20 : 12;
+
+            for (const c of baseCells) {
+              const bx = c.x * cellPx * flipScaleX;
+              const by = c.y * cellPx;
+
+              if (edgeThick > 1) {
+                // Draw gleaming 3D side-wall slab thickness as the block tumbles edge-on
+                const dirSign = t.flipProgress < 0.5 ? 1 : -1;
+                const halfH = cellPx * 0.46;
+                const halfW = cellPx * 0.46 * flipScaleX;
+                ctx.fillStyle = st.lo;
+                ctx.fillRect(
+                  bx + (dirSign > 0 ? halfW - 1 : -halfW - edgeThick + 1),
+                  by - halfH,
+                  edgeThick,
+                  halfH * 2
+                );
+                ctx.strokeStyle = st.rim;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(
+                  bx + (dirSign > 0 ? halfW - 1 : -halfW - edgeThick + 1),
+                  by - halfH,
+                  edgeThick,
+                  halfH * 2
+                );
+              }
+
+              ctx.save();
+              ctx.translate(bx, by);
+              ctx.scale(flipScaleX, 1);
+              draw3DBlock(ctx, 0, 0, cellPx * 1.03, st.hi, st.mid, st.lo, '#ffffff', 0.99);
+              if (isFlipping) {
+                // Specular light flash sweeping across the 3D crystal face mid-flip
+                const glare = Math.sin(phi) * 0.52;
+                ctx.fillStyle = `rgba(255, 255, 255, ${glare})`;
+                const h = cellPx * 0.44;
+                ctx.fillRect(-h, -h, h * 2, h * 2);
+              }
+              ctx.restore();
             }
             ctx.restore();
           }
@@ -1063,9 +1155,10 @@ export const App: React.FC = () => {
               </div>
               <p className="t-copy-muted">
                 Blocks drift freely in from 360° toward the center core. <strong>Drag</strong> to
-                orbit &amp; steer, <strong>Flick / Tap</strong> to spin, fill any{' '}
-                <strong>3×3 block</strong> or <strong>concentric ring</strong> to shatter it, and
-                unleash <strong>Nova Bombs</strong>, <strong>Cross Lasers</strong>, &amp;{' '}
+                orbit &amp; steer, <strong>Flick / Tap</strong> to spin, <strong>Double-Tap</strong>{' '}
+                to 3D mirror-flip, fill any <strong>3×3 block</strong> or{' '}
+                <strong>concentric ring</strong> to shatter it, and unleash{' '}
+                <strong>Nova Bombs</strong>, <strong>Cross Lasers</strong>, &amp;{' '}
                 <strong>Gravity Crush</strong>!
               </p>
               <button className="t-btn primary" onClick={startNewRun}>
@@ -1213,18 +1306,22 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            {/* Spin & Slam-Dock Thumb Controls */}
+            {/* Spin, Mirror-Flip & Slam-Dock Thumb Controls */}
             <footer className="t-controls">
               <button className="t-ctrl-btn" onClick={() => triggerSpin(-1, 1)}>
-                <RotateCcw size={17} />
+                <RotateCcw size={16} />
                 <span>Spin</span>
               </button>
+              <button className="t-ctrl-btn" onClick={triggerMirrorFlip}>
+                <FlipHorizontal2 size={16} />
+                <span>Flip</span>
+              </button>
               <button className="t-ctrl-btn slam" onClick={triggerSlamDock}>
-                <Crosshair size={17} />
-                <span>Slam Dock</span>
+                <Crosshair size={16} />
+                <span>Slam</span>
               </button>
               <button className="t-ctrl-btn" onClick={() => triggerSpin(1, 1)}>
-                <RotateCw size={17} />
+                <RotateCw size={16} />
                 <span>Spin</span>
               </button>
             </footer>
@@ -1282,9 +1379,11 @@ export const App: React.FC = () => {
               </button>
             </div>
             <p className="t-copy-muted">
-              <strong>Steer &amp; Spin:</strong> Drag anywhere to orbit the floating block around
-              the center core. Quick-tap or flick to spin it in zero-G! Watch the dashed holographic
-              ghost to see where it will magnetically dock, or tap <strong>Slam Dock</strong>.
+              <strong>Steer, Spin &amp; 3D Flip:</strong> Drag anywhere to orbit the floating block
+              around the center core. Tap or flick to spin in zero-G, and{' '}
+              <strong>Double-Tap</strong> (or hit <strong>Flip</strong>) to 3D mirror-flip the
+              piece through space! Watch the dashed holographic ghost to see where it will
+              magnetically dock, or tap <strong>Slam</strong>.
             </p>
             <p className="t-copy-muted">
               <strong>Hybrid Clears:</strong> Fill any <strong>3×3 solid square (9 blocks)</strong>{' '}

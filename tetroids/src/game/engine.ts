@@ -38,6 +38,10 @@ export interface ActiveTetroid {
   angle: number;
   /** Continuous angular velocity in rad / sec */
   omega: number;
+  /** Mirror-flipped across local X axis (e.g. S <-> Z, J <-> L) */
+  flipped: boolean;
+  /** 3D out-of-plane flip animation progress (0 -> 1, 1 = resting) */
+  flipProgress: number;
   /** True when player slammed it inward for fast dock */
   slamming: boolean;
 }
@@ -50,8 +54,8 @@ export interface ClearEvent {
   combo: number;
 }
 
-export const SAFE_RADIUS = 5; // -5..+5 safe zone (11x11); locking at >= 6 triggers breach!
-export const SPAWN_RADIUS = 7.4;
+export const SAFE_RADIUS = 7; // -7..+7 safe zone (15x15); smaller blocks & spacious orbital arena!
+export const SPAWN_RADIUS = 9.4;
 
 export const TETROID_SHAPES: Record<TetroidShapeId, TetroidStyle> = {
   I: {
@@ -195,12 +199,17 @@ export function isOccupied(grid: DockGrid, x: number, y: number): boolean {
 }
 
 /**
- * Rotates a shape's local integer cells by `steps` 90-degree clockwise turns.
+ * Rotates (and optionally mirror-flips) a shape's local integer cells by `steps` 90° CW turns.
  */
-export function getRotatedCells(shapeId: TetroidShapeId, steps: number): CellCoord[] {
+export function getRotatedCells(
+  shapeId: TetroidShapeId,
+  steps: number,
+  flipped = false
+): CellCoord[] {
   const norm = ((steps % 4) + 4) % 4;
   return TETROID_SHAPES[shapeId].cells.map((c) => {
-    let { x, y } = c;
+    let x = flipped ? -c.x : c.x;
+    let y = c.y;
     for (let i = 0; i < norm; i++) {
       const nx = -y;
       const ny = x;
@@ -248,6 +257,8 @@ export function spawnTetroid(
     vy,
     angle,
     omega: (Math.random() - 0.5) * 0.5, // gentle zero-G tumble on arrival
+    flipped: false,
+    flipProgress: 1,
     slamming: false,
   };
 }
@@ -290,7 +301,7 @@ export function computeGhostDock(
   tetroid: ActiveTetroid
 ): { ox: number; oy: number; cells: CellCoord[]; steps: number } | null {
   const steps = snapAngleToSteps(tetroid.angle);
-  const localCells = getRotatedCells(tetroid.shapeId, steps);
+  const localCells = getRotatedCells(tetroid.shapeId, steps, tetroid.flipped);
 
   const dist = Math.hypot(tetroid.x, tetroid.y);
   const dirX = dist > 0.001 ? -tetroid.x / dist : 0;
@@ -353,7 +364,7 @@ export function computeGhostDock(
  */
 export function hasTouchedCluster(grid: DockGrid, tetroid: ActiveTetroid): boolean {
   const steps = snapAngleToSteps(tetroid.angle);
-  const localCells = getRotatedCells(tetroid.shapeId, steps);
+  const localCells = getRotatedCells(tetroid.shapeId, steps, tetroid.flipped);
   const ox = Math.round(tetroid.x);
   const oy = Math.round(tetroid.y);
 
