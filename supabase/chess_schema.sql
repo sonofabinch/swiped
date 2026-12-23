@@ -58,6 +58,10 @@ alter table public.chess_match_seats enable row level security;
 
 -- Allow Realtime & read-only lookup of public board state by room_code;
 -- direct INSERT/UPDATE/DELETE are blocked because no write policies exist.
+grant usage on schema public to anon, authenticated;
+grant select on table public.chess_matches to anon, authenticated;
+revoke all on table public.chess_match_seats from anon, authenticated;
+
 drop policy if exists "chess_matches_select_public" on public.chess_matches;
 create policy "chess_matches_select_public"
   on public.chess_matches
