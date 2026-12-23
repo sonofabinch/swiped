@@ -12,6 +12,7 @@ import {
   resolveClears,
   SAFE_RADIUS,
   spawnTetroid,
+  trimOutOfBoundsCells,
 } from './engine';
 
 describe('Swipe Tetroids — Orbital Physics, Hybrid Clears & Power-Ups', () => {
@@ -88,7 +89,14 @@ describe('Swipe Tetroids — Orbital Physics, Hybrid Clears & Power-Ups', () => 
     expect(crushed[gridKey(0, 1)]?.shapeId).toBe('Z');
 
     expect(isPerimeterBreached(grid)).toBe(false);
-    expect(isPerimeterBreached({ [gridKey(SAFE_RADIUS + 1, 0)]: { shapeId: 'I', placedAt: 1 } })).toBe(true);
+    const breachedGrid: DockGrid = {
+      ...grid,
+      [gridKey(SAFE_RADIUS + 1, 0)]: { shapeId: 'I', placedAt: 1 },
+    };
+    expect(isPerimeterBreached(breachedGrid)).toBe(true);
+    const trimmed = trimOutOfBoundsCells(breachedGrid);
+    expect(trimmed.trimmed).toEqual([{ x: SAFE_RADIUS + 1, y: 0 }]);
+    expect(isPerimeterBreached(trimmed.grid)).toBe(false);
   });
 
   it('mirror-flips asymmetric shapes cleanly (e.g. L mirrors horizontally into J geometry)', () => {

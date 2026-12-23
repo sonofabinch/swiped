@@ -54,8 +54,8 @@ export interface ClearEvent {
   combo: number;
 }
 
-export const SAFE_RADIUS = 7; // -7..+7 safe zone (15x15); smaller blocks & spacious orbital arena!
-export const SPAWN_RADIUS = 9.4;
+export const SAFE_RADIUS = 8; // -8..+8 generous 17x17 safe zone inside 22x22 arena!
+export const SPAWN_RADIUS = 9.8;
 
 export const TETROID_SHAPES: Record<TetroidShapeId, TetroidStyle> = {
   I: {
@@ -242,7 +242,7 @@ export function spawnTetroid(
   const spawnTheta = Math.random() * Math.PI * 2;
   const x = Math.cos(spawnTheta) * SPAWN_RADIUS;
   const y = Math.sin(spawnTheta) * SPAWN_RADIUS;
-  const baseSpeed = Math.min(2.1, 0.88 + (level - 1) * 0.12);
+  const baseSpeed = Math.min(1.75, 0.62 + (level - 1) * 0.1);
   const vx = -Math.cos(spawnTheta) * baseSpeed;
   const vy = -Math.sin(spawnTheta) * baseSpeed;
   const rotStep = Math.floor(Math.random() * 4);
@@ -397,6 +397,26 @@ export function isPerimeterBreached(grid: DockGrid): boolean {
     }
   }
   return false;
+}
+
+/**
+ * Vaporizes any docked cells that poked outside SAFE_RADIUS when a Containment Shield absorbs a hit.
+ */
+export function trimOutOfBoundsCells(grid: DockGrid): {
+  grid: DockGrid;
+  trimmed: CellCoord[];
+} {
+  const next: DockGrid = {};
+  const trimmed: CellCoord[] = [];
+  for (const [key, val] of Object.entries(grid)) {
+    const { x, y } = parseGridKey(key);
+    if (Math.max(Math.abs(x), Math.abs(y)) > SAFE_RADIUS) {
+      trimmed.push({ x, y });
+    } else {
+      next[key] = val;
+    }
+  }
+  return { grid: next, trimmed };
 }
 
 /**

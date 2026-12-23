@@ -288,6 +288,16 @@
   border: 1px solid var(--surface-border);
 }
 
+.t-shields {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  background: rgba(5, 12, 24, 0.78);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
 .t-charge-wrap {
   flex: 1;
   display: flex;

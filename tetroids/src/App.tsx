@@ -11,6 +11,7 @@ import {
   Play,
   RotateCcw,
   RotateCw,
+  Shield,
   Sparkles,
   Trophy,
   Volume2,
@@ -40,6 +41,7 @@ import {
   spawnTetroid,
   TETROID_SHAPES,
   TetroidShapeId,
+  trimOutOfBoundsCells,
 } from './game/engine';
 import {
   playClearExplosion,
@@ -122,6 +124,7 @@ export const App: React.FC = () => {
   const [paused, setPaused] = useState(false);
   const [nextShape, setNextShape] = useState<TetroidShapeId>('T');
   const [powerCharge, setPowerCharge] = useState(0);
+  const [shields, setShields] = useState(3);
   const [powerUps, setPowerUps] = useState<Record<PowerUpType, number>>({
     bomb: 1,
     laser: 1,
@@ -149,6 +152,7 @@ export const App: React.FC = () => {
     sectorsCleared: number;
     ringsCleared: number;
     powerCharge: number;
+    shields: number;
     particles: Particle[];
     shockwaves: Shockwave[];
     floats: FloatingText[];
@@ -165,6 +169,7 @@ export const App: React.FC = () => {
     sectorsCleared: 0,
     ringsCleared: 0,
     powerCharge: 0,
+    shields: 3,
     particles: [],
     shockwaves: [],
     floats: [],
@@ -185,6 +190,8 @@ export const App: React.FC = () => {
     startY: number;
     lastX: number;
     lastY: number;
+    pieceStartX: number;
+    pieceStartY: number;
     startTime: number;
     moved: boolean;
   }>({
@@ -194,6 +201,8 @@ export const App: React.FC = () => {
     startY: 0,
     lastX: 0,
     lastY: 0,
+    pieceStartX: 0,
+    pieceStartY: 0,
     startTime: 0,
     moved: false,
   });
@@ -339,6 +348,18 @@ export const App: React.FC = () => {
         sim.shake = Math.min(12, 5 + cleared.events.length * 3);
         playClearExplosion(soundRef.current, cleared.events.length);
         grantPowerCharge(totalRings * 60 + totalSectors * 45);
+        // Clearing a Concentric Ring repairs +1 Containment Shield (up to 3)!
+        if (totalRings > 0 && sim.shields < 3) {
+          sim.shields = Math.min(3, sim.shields + 1);
+          setShields(sim.shields);
+          sim.floats.push({
+            x: 0,
+            y: -2.8,
+            text: '+1 SHIELD RESTORED!',
+            color: '#34d399',
+            life: 1.4,
+          });
+        }
       }
 
       sim.score += bonusPoints + cleared.totalPoints;
@@ -386,20 +407,49 @@ export const App: React.FC = () => {
     processClearsAndAdvance(tetroid.slamming ? 30 : 15);
 
     if (isPerimeterBreached(sim.grid)) {
-      sim.active = null;
-      playGameOverTone(soundRef.current);
-      const prevHigh = stats.highScore;
-      const updated = recordRunStats(sim.score, sim.level, sim.sectorsCleared, sim.ringsCleared);
-      setStats(updated);
-      setGameOver({
-        score: sim.score,
-        level: sim.level,
-        sectors: sim.sectorsCleared,
-        rings: sim.ringsCleared,
-        isNewBest: sim.score > prevHigh && sim.score > 0,
-        awardId: randomAward(),
-      });
-      return;
+      sim.shields -= 1;
+      setShields(Math.max(0, sim.shields));
+
+      if (sim.shields > 0) {
+        // Containment Shield absorbs the hit & vaporizes overhanging out-of-bounds blocks!
+        const trimmed = trimOutOfBoundsCells(sim.grid);
+        sim.grid = trimmed.grid;
+        for (const c of trimmed.trimmed) {
+          emitParticles(c.x, c.y, '#fb3b6a', 9);
+        }
+        sim.shockwaves.push({
+          x: 0,
+          y: 0,
+          r: SAFE_RADIUS - 0.5,
+          maxR: SAFE_RADIUS + 1.8,
+          color: '#fb3b6a',
+          life: 0.7,
+        });
+        sim.floats.push({
+          x: 0,
+          y: -1.8,
+          text: `SHIELD ABSORBED! (${sim.shields} LEFT)`,
+          color: '#fda4af',
+          life: 1.6,
+        });
+        sim.shake = 10;
+        playPowerUpBlast(soundRef.current);
+      } else {
+        sim.active = null;
+        playGameOverTone(soundRef.current);
+        const prevHigh = stats.highScore;
+        const updated = recordRunStats(sim.score, sim.level, sim.sectorsCleared, sim.ringsCleared);
+        setStats(updated);
+        setGameOver({
+          score: sim.score,
+          level: sim.level,
+          sectors: sim.sectorsCleared,
+          rings: sim.ringsCleared,
+          isNewBest: sim.score > prevHigh && sim.score > 0,
+          awardId: randomAward(),
+        });
+        return;
+      }
     }
 
     // Spawn next free-floating Tetroid from a random 360-degree outer orbit
@@ -426,6 +476,7 @@ export const App: React.FC = () => {
       sectorsCleared: 0,
       ringsCleared: 0,
       powerCharge: 0,
+      shields: 3,
       particles: [],
       shockwaves: [],
       floats: [],
@@ -436,6 +487,7 @@ export const App: React.FC = () => {
     setLevel(1);
     setNextShape(second);
     setPowerCharge(0);
+    setShields(3);
     setPowerUps({ bomb: 1, laser: 1, crush: 1 });
     setArmedPowerUp(null);
     setPaused(false);
@@ -589,6 +641,7 @@ export const App: React.FC = () => {
     }
 
     e.currentTarget.setPointerCapture(e.pointerId);
+    const active = simRef.current.active;
     pointerRef.current = {
       active: true,
       id: e.pointerId,
@@ -596,6 +649,8 @@ export const App: React.FC = () => {
       startY: e.clientY,
       lastX: e.clientX,
       lastY: e.clientY,
+      pieceStartX: active ? active.x : 0,
+      pieceStartY: active ? active.y : 0,
       startTime: performance.now(),
       moved: false,
     };
@@ -616,14 +671,19 @@ export const App: React.FC = () => {
     const totalDist = Math.hypot(e.clientX - p.startX, e.clientY - p.startY);
     if (totalDist > 12) p.moved = true;
 
-    // Steer the free-floating Tetroid smoothly in 2D zero-G space
-    active.x += dxPx / cellPx;
-    active.y += dyPx / cellPx;
-    // Keep within outer arena bounds
+    // Silky 1.35x 360° steering around the core — never locks mid-drag!
+    active.x += (dxPx / cellPx) * 1.35;
+    active.y += (dyPx / cellPx) * 1.35;
+    // Clear old drift inertia while steering so releasing glides calmly straight inward
+    active.vx = 0;
+    active.vy = 0;
+    active.slamming = false;
+
+    // Keep smoothly within outer orbital ring
     const r = Math.hypot(active.x, active.y);
-    if (r > SPAWN_RADIUS + 0.5) {
-      active.x = (active.x / r) * (SPAWN_RADIUS + 0.5);
-      active.y = (active.y / r) * (SPAWN_RADIUS + 0.5);
+    if (r > SPAWN_RADIUS + 0.6) {
+      active.x = (active.x / r) * (SPAWN_RADIUS + 0.6);
+      active.y = (active.y / r) * (SPAWN_RADIUS + 0.6);
     }
 
     p.lastX = e.clientX;
@@ -659,11 +719,16 @@ export const App: React.FC = () => {
       return;
     }
 
-    // Quick Flick -> Asteroids angular spin proportional to flick velocity!
-    if (elapsed < 230 && dist >= 22) {
-      const speed = dist / Math.max(40, elapsed);
+    // Fast short Whip-Flick (< 130ms) -> convert into pure zero-G spin without throwing piece off-course!
+    if (elapsed < 130 && dist >= 28 && dist / Math.max(30, elapsed) > 0.75) {
+      const active = simRef.current.active;
+      if (active) {
+        active.x = p.pieceStartX;
+        active.y = p.pieceStartY;
+      }
+      const speed = dist / Math.max(35, elapsed);
       const dir: 1 | -1 = dx >= 0 ? 1 : -1;
-      const impulse = Math.min(2.2, Math.max(0.95, speed * 1.1));
+      const impulse = Math.min(2.1, Math.max(1.0, speed * 0.85));
       triggerSpin(dir, impulse);
     }
   };
@@ -754,10 +819,10 @@ export const App: React.FC = () => {
         const dirY = dist > 0.001 ? -t.y / dist : 1;
 
         // Gentle gravitational pull toward center core (0, 0)
-        const basePull = t.slamming ? 16 : Math.min(2.15, 0.88 + (sim.level - 1) * 0.12);
+        const basePull = t.slamming ? 16 : Math.min(1.75, 0.62 + (sim.level - 1) * 0.1);
         if (!pointerRef.current.active) {
-          t.vx += (dirX * basePull - t.vx) * Math.min(1, dt * (t.slamming ? 12 : 2.8));
-          t.vy += (dirY * basePull - t.vy) * Math.min(1, dt * (t.slamming ? 12 : 2.8));
+          t.vx += (dirX * basePull - t.vx) * Math.min(1, dt * (t.slamming ? 12 : 2.6));
+          t.vy += (dirY * basePull - t.vy) * Math.min(1, dt * (t.slamming ? 12 : 2.6));
           t.x += t.vx * dt;
           t.y += t.vy * dt;
         }
@@ -775,12 +840,14 @@ export const App: React.FC = () => {
           t.flipProgress = Math.min(1, t.flipProgress + dt / 0.36);
         }
 
-        // Check magnetic docking contact with the central cluster
-        const ghost = computeGhostDock(sim.grid, t);
-        if (ghost) {
-          const distToGhost = Math.hypot(t.x - ghost.ox, t.y - ghost.oy);
-          if (distToGhost < 0.45 || (!pointerRef.current.active && dist < 0.9)) {
-            dockActiveTetroid();
+        // ONLY magnetically dock once the player releases their drag (never yank out of their finger!)
+        if (!pointerRef.current.active) {
+          const ghost = computeGhostDock(sim.grid, t);
+          if (ghost) {
+            const distToGhost = Math.hypot(t.x - ghost.ox, t.y - ghost.oy);
+            if (distToGhost < 0.45 || dist < 0.9) {
+              dockActiveTetroid();
+            }
           }
         }
       }
@@ -1230,8 +1297,18 @@ export const App: React.FC = () => {
               </div>
             </header>
 
-            {/* Sub-HUD: Power-Up Charge Meter + Next Shape */}
+            {/* Sub-HUD: Containment Shields + Power Charge Meter + Next Shape */}
             <div className="t-subhud">
+              <div className="t-shields" title="Containment Shields">
+                {[0, 1, 2].map((i) => (
+                  <Shield
+                    key={i}
+                    size={15}
+                    color={i < shields ? '#34d399' : 'rgba(134,168,201,0.28)'}
+                    fill={i < shields ? 'rgba(52,211,153,0.32)' : 'none'}
+                  />
+                ))}
+              </div>
               <div className="t-charge-wrap">
                 <div className="t-charge-top">
                   <span>POWER CHARGE</span>
