@@ -1,0 +1,19 @@
+{
+  "name": "SWIPE TETROIDS — Zero-G Orbital Blocks",
+  "short_name": "Tetroids",
+  "description": "Tetris meets Asteroids: flick to spin free-floating 3D blocks drifting toward a central gravity core, clear 3x3 sectors and concentric rings, and trigger explosive power-ups.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111721",
+  "theme_color": "#111721",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

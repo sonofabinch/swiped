@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-royale-v9';
+const CACHE_NAME = 'swipe-royale-v10';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -27,7 +27,8 @@ self.addEventListener('fetch', (event) => {
     reqUrl.pathname.includes('/heist') ||
     reqUrl.pathname.includes('/sudoku') ||
     reqUrl.pathname.includes('/chess') ||
-    reqUrl.pathname.includes('/words')
+    reqUrl.pathname.includes('/words') ||
+    reqUrl.pathname.includes('/tetroids')
   ) {
     return;
   }

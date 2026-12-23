@@ -1,4 +1,4 @@
-name: Deploy Swipe Suite (Royale, Heist, Sudoku, Chess & Words) to GitHub Pages
+name: Deploy Swipe Suite (Royale, Heist, Sudoku, Chess, Words & Tetroids) to GitHub Pages
 
 on:
   push:
@@ -73,13 +73,23 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
-      - name: Combine sites (/, /heist/, /sudoku/, /chess/, /words/)
+      - name: Install SWIPE Tetroids dependencies
+        working-directory: ./tetroids
+        run: npm ci
+      - name: Test SWIPE Tetroids
+        working-directory: ./tetroids
+        run: npm test
+      - name: Build SWIPE Tetroids
+        working-directory: ./tetroids
+        run: npm run build
+      - name: Combine sites (/, /heist/, /sudoku/, /chess/, /words/, /tetroids/)
         run: |
-          mkdir -p ./dist/heist ./dist/sudoku ./dist/chess ./dist/words
+          mkdir -p ./dist/heist ./dist/sudoku ./dist/chess ./dist/words ./dist/tetroids
           cp -r ./heist/dist/* ./dist/heist/
           cp -r ./sudoku/dist/* ./dist/sudoku/
           cp -r ./chess/dist/* ./dist/chess/
           cp -r ./words/dist/* ./dist/words/
+          cp -r ./tetroids/dist/* ./dist/tetroids/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

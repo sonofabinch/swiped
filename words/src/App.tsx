@@ -1397,6 +1397,9 @@ export const App: React.FC = () => {
             </section>
 
             <nav className="w-suite-links" aria-label="Swipe Games Suite">
+              <a className="w-suite-link" href="../tetroids/">
+                Swipe Tetroids
+              </a>
               <a className="w-suite-link" href="../chess/">
                 Swipe Chess
               </a>
