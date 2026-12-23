@@ -32,6 +32,7 @@ import {
   BoardMap,
   coordKey,
   createTileBag,
+  drawBalancedOpeningRack,
   drawTiles,
   evaluatePlacement,
   getBoardBounds,
@@ -427,9 +428,9 @@ export const App: React.FC = () => {
     unlockAudio();
     const theme = WORDS_BOT_LEVELS[diff].themeClass;
     let freshBag = createTileBag(2);
-    const d0 = drawTiles(freshBag, RACK_SIZE);
+    const d0 = drawBalancedOpeningRack(freshBag, RACK_SIZE);
     freshBag = d0.remaining;
-    const d1 = drawTiles(freshBag, RACK_SIZE);
+    const d1 = drawBalancedOpeningRack(freshBag, RACK_SIZE);
     freshBag = d1.remaining;
 
     const initPlayers: WordsPlayerInfo[] = [
@@ -481,7 +482,7 @@ export const App: React.FC = () => {
     const initPlayers: WordsPlayerInfo[] = [];
     const initRacks: string[][] = [];
     for (let i = 0; i < playerCount; i++) {
-      const d = drawTiles(freshBag, RACK_SIZE);
+      const d = drawBalancedOpeningRack(freshBag, RACK_SIZE);
       freshBag = d.remaining;
       initRacks.push(d.drawn);
       initPlayers.push({

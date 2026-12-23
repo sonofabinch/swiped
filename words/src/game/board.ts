@@ -125,29 +125,30 @@ export const LETTER_POINTS: Record<string, number> = {
   '?': 0,
 };
 
-// Classic 100-tile English letter distribution (scaled smoothly for 3–6 players)
+// Balanced 100-tile English letter distribution (35% vowels / 63% consonants / 2 blanks)
+// Trimmed from classic 42% vowels to reduce vowel-flood racks while boosting versatile consonants.
 const BASE_DISTRIBUTION: Record<string, number> = {
-  A: 9,
+  A: 8,
   B: 2,
-  C: 2,
-  D: 4,
-  E: 12,
+  C: 3,
+  D: 5,
+  E: 10,
   F: 2,
   G: 3,
-  H: 2,
-  I: 9,
+  H: 3,
+  I: 7,
   J: 1,
   K: 1,
-  L: 4,
-  M: 2,
+  L: 5,
+  M: 3,
   N: 6,
-  O: 8,
+  O: 7,
   P: 2,
   Q: 1,
-  R: 6,
-  S: 4,
+  R: 7,
+  S: 5,
   T: 6,
-  U: 4,
+  U: 3,
   V: 2,
   W: 2,
   X: 1,
@@ -155,6 +156,8 @@ const BASE_DISTRIBUTION: Record<string, number> = {
   Z: 1,
   '?': 2,
 };
+
+const VOWELS = new Set(['A', 'E', 'I', 'O', 'U']);
 
 export const RACK_SIZE = 7;
 export const FULL_RACK_BONUS = 35;
@@ -236,6 +239,57 @@ export function drawTiles(bag: string[], count: number): { drawn: string[]; rema
   return {
     drawn: bag.slice(0, n),
     remaining: bag.slice(n),
+  };
+}
+
+/**
+ * Draws an opening 7-tile rack guaranteed to contain 2 or 3 vowels (no 5-vowel floods
+ * or 0-vowel bricks on Turn 1), while leaving the remaining bag cleanly shuffled.
+ */
+export function drawBalancedOpeningRack(
+  bag: string[],
+  count = RACK_SIZE
+): { drawn: string[]; remaining: string[] } {
+  if (bag.length <= count) {
+    return { drawn: [...bag], remaining: [] };
+  }
+
+  const targetVowels = Math.random() < 0.55 ? 2 : 3;
+  const vowelIndices: number[] = [];
+  const otherIndices: number[] = [];
+
+  for (let i = 0; i < bag.length; i++) {
+    if (VOWELS.has(bag[i])) vowelIndices.push(i);
+    else otherIndices.push(i);
+  }
+
+  const pickedIndices = new Set<number>();
+  const takeVowels = Math.min(targetVowels, vowelIndices.length, count);
+  for (let i = 0; i < takeVowels; i++) {
+    pickedIndices.add(vowelIndices[i]);
+  }
+
+  const needOthers = count - pickedIndices.size;
+  const takeOthers = Math.min(needOthers, otherIndices.length);
+  for (let i = 0; i < takeOthers; i++) {
+    pickedIndices.add(otherIndices[i]);
+  }
+
+  // Fallback fill if bag ever ran short on either side
+  for (let i = 0; i < bag.length && pickedIndices.size < count; i++) {
+    pickedIndices.add(i);
+  }
+
+  const drawn: string[] = [];
+  const remaining: string[] = [];
+  for (let i = 0; i < bag.length; i++) {
+    if (pickedIndices.has(i)) drawn.push(bag[i]);
+    else remaining.push(bag[i]);
+  }
+
+  return {
+    drawn: shuffleArray(drawn),
+    remaining: shuffleArray(remaining),
   };
 }
 

@@ -1,5 +1,11 @@
 import { createClient, RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
-import { BoardMap, createTileBag, drawTiles, RACK_SIZE, VenueTheme } from './board';
+import {
+  BoardMap,
+  createTileBag,
+  drawBalancedOpeningRack,
+  RACK_SIZE,
+  VenueTheme,
+} from './board';
 import { WordsMoveRecord, WordsPlayerInfo } from './storage';
 
 export type OnlineWordsStatus = 'active' | 'finished';
@@ -181,11 +187,11 @@ export async function createOnlineWordsMatch(
   const cleanNames = playerNames.slice(0, 6).map((n, i) => n.trim() || `Player ${i + 1}`);
   const { roomCode, seats } = generateWordsSeatCodes(cleanNames);
 
-  // Deal initial private racks & hidden bag cleanly before inserting into locked tables
+  // Deal balanced opening racks (2–3 vowels) & hidden bag cleanly before inserting
   let bag = createTileBag(cleanNames.length);
   const racks: string[][] = [];
   for (let i = 0; i < cleanNames.length; i++) {
-    const deal = drawTiles(bag, RACK_SIZE);
+    const deal = drawBalancedOpeningRack(bag, RACK_SIZE);
     racks.push(deal.drawn);
     bag = deal.remaining;
   }

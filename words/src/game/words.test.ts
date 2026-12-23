@@ -3,6 +3,7 @@ import {
   BoardMap,
   coordKey,
   createTileBag,
+  drawBalancedOpeningRack,
   evaluatePlacement,
   FULL_RACK_BONUS,
   getBoardBounds,
@@ -88,8 +89,19 @@ describe('Swipe Words — Infinite Board & Scoring Engine', () => {
     expect(evalSeven.totalScore).toBeGreaterThanOrEqual(FULL_RACK_BONUS);
   });
 
-  it('scales tile bag cleanly for 2, 4, and 6 players', () => {
-    expect(createTileBag(2).length).toBe(100);
+  it('scales tile bag cleanly for 2, 4, and 6 players with ~35% vowels and balanced opening racks', () => {
+    const bag2 = createTileBag(2);
+    expect(bag2.length).toBe(100);
+    const vowelCount = bag2.filter((ch) => 'AEIOU'.includes(ch)).length;
+    expect(vowelCount).toBe(35);
+
+    const deal = drawBalancedOpeningRack(bag2, 7);
+    expect(deal.drawn.length).toBe(7);
+    expect(deal.remaining.length).toBe(93);
+    const rackVowels = deal.drawn.filter((ch) => 'AEIOU'.includes(ch)).length;
+    expect(rackVowels).toBeGreaterThanOrEqual(2);
+    expect(rackVowels).toBeLessThanOrEqual(3);
+
     expect(createTileBag(4).length).toBeGreaterThan(120);
     expect(createTileBag(6).length).toBeGreaterThan(160);
   });
