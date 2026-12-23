@@ -128,7 +128,24 @@ export function readCodeFromUrl(): string | null {
   return parsed ? parsed.seatCode : null;
 }
 
-const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
+export function normalizeSupabaseUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    const dashMatch = parsed.pathname.match(/\/project\/([a-z0-9]+)/i);
+    if (parsed.hostname.endsWith('supabase.com') && dashMatch?.[1]) {
+      return `https://${dashMatch[1]}.supabase.co`;
+    }
+    return parsed.origin;
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
+
+const SUPABASE_URL = normalizeSupabaseUrl(
+  (import.meta.env.VITE_SUPABASE_URL as string | undefined) || ''
+);
 const SUPABASE_KEY = (
   (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) ||
   (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ||

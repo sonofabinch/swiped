@@ -14,6 +14,7 @@ import { pickBotWordMove } from './bot';
 import { loadDictionary } from './dictionary';
 import {
   generateWordsSeatCodes,
+  normalizeSupabaseUrl,
   normalizeWordsSeatCode,
   parseWordsSeatCode,
 } from './multiplayer';
@@ -142,5 +143,17 @@ describe('Swipe Words — Vault Bot & 2–6 Player Seat Codes', () => {
       normalizeWordsSeatCode('https://sonofabinch.github.io/swiped/words/?code=w7k3-p4m9')
     ).toBe('W7K3-P4M9');
     expect(parseWordsSeatCode('W7K3-P7AA')).toBeNull();
+  });
+
+  it('normalizes Supabase URLs even when /rest/v1 or dashboard paths are pasted', () => {
+    expect(normalizeSupabaseUrl('https://zkgkzhuojmlbtllbkndz.supabase.co/rest/v1')).toBe(
+      'https://zkgkzhuojmlbtllbkndz.supabase.co'
+    );
+    expect(normalizeSupabaseUrl('https://zkgkzhuojmlbtllbkndz.supabase.co/rest/v1/')).toBe(
+      'https://zkgkzhuojmlbtllbkndz.supabase.co'
+    );
+    expect(
+      normalizeSupabaseUrl('https://supabase.com/dashboard/project/zkgkzhuojmlbtllbkndz')
+    ).toBe('https://zkgkzhuojmlbtllbkndz.supabase.co');
   });
 });

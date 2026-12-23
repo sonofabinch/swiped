@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swipe-words-v1';
+const CACHE_NAME = 'swipe-words-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
