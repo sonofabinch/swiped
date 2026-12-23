@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b3d52" />
+      <stop offset="100%" stop-color="#0d131c" />
+    </linearGradient>
+    <linearGradient id="tile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="48%" stop-color="#dceeff" />
+      <stop offset="100%" stop-color="#8bbce0" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)" />
+  <rect x="18" y="18" width="92" height="92" rx="18" fill="url(#tile)" stroke="#38e8ff" stroke-width="4" />
+  <text x="64" y="80" text-anchor="middle" font-family="Avenir Next, Segoe UI, sans-serif" font-weight="900" font-size="60" fill="#0d223b">W</text>
+  <text x="95" y="99" text-anchor="middle" font-family="monospace" font-weight="800" font-size="18" fill="#0d223b">4</text>
+</svg>

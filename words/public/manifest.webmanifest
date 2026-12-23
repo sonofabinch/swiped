@@ -1,0 +1,19 @@
+{
+  "name": "SWIPE WORDS — Infinite Multiplayer Word Board",
+  "short_name": "Swipe Words",
+  "description": "Infinite-expanding multiplayer word board game for 2 to 6 players with per-player seat codes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111721",
+  "theme_color": "#111721",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

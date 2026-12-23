@@ -1,4 +1,4 @@
-name: Deploy Swipe Royale, SWIPE Heist, SWIPE Sudoku & SWIPE Chess to GitHub Pages
+name: Deploy Swipe Suite (Royale, Heist, Sudoku, Chess & Words) to GitHub Pages
 
 on:
   push:
@@ -61,12 +61,25 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm run build
-      - name: Combine sites (/, /heist/, /sudoku/, /chess/)
+      - name: Install SWIPE Words dependencies
+        working-directory: ./words
+        run: npm ci
+      - name: Test SWIPE Words
+        working-directory: ./words
+        run: npm test
+      - name: Build SWIPE Words
+        working-directory: ./words
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: npm run build
+      - name: Combine sites (/, /heist/, /sudoku/, /chess/, /words/)
         run: |
-          mkdir -p ./dist/heist ./dist/sudoku ./dist/chess
+          mkdir -p ./dist/heist ./dist/sudoku ./dist/chess ./dist/words
           cp -r ./heist/dist/* ./dist/heist/
           cp -r ./sudoku/dist/* ./dist/sudoku/
           cp -r ./chess/dist/* ./dist/chess/
+          cp -r ./words/dist/* ./dist/words/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

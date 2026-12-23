@@ -1280,6 +1280,9 @@ export const App: React.FC = () => {
 
             {/* Suite Links */}
             <nav className="c-suite-links" aria-label="Swipe Games Suite">
+              <a className="c-suite-link" href="../words/">
+                Swipe Words
+              </a>
               <a className="c-suite-link" href="../heist/">
                 SWIPE Heist
               </a>
